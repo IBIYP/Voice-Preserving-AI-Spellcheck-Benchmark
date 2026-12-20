@@ -178,7 +178,7 @@ class CurrentChartTests(unittest.TestCase):
             self.assertIn("en-US", chart, chart_name)
             self.assertIn("en-GB", chart, chart_name)
 
-    def test_history_charts_separate_anchor_and_omit_carry_forward_lines(self):
+    def test_history_charts_separate_anchor_and_mark_jspell_projections(self):
         scores = generate_charts._load_results()
         with tempfile.TemporaryDirectory() as output_directory:
             with patch.object(generate_charts, "ASSETS", Path(output_directory)):
@@ -198,7 +198,8 @@ class CurrentChartTests(unittest.TestCase):
         namespace = {"svg": "http://www.w3.org/2000/svg"}
         lines = quality_root.findall("svg:line", namespace)
 
-        # Verify each retested engine has only segments between actually measured batches (no carry-forward).
+        # Measured series connect measured batches; the two JSpell projection
+        # points add one separately labeled segment for missing v1/v2 values.
         history = json.loads(
             generate_charts.WEEKLY_HISTORY_PATH.read_text(encoding="utf-8")
         )["entries"]
@@ -220,11 +221,15 @@ class CurrentChartTests(unittest.TestCase):
                 if el.attrib.get("stroke") == color
                 and float(el.attrib["x1"]) < 800
             ]
-            self.assertEqual(
-                len(plot_lines),
-                max(0, count - 1),
-                f"{eng} segment count mismatch",
-            )
+            expected = max(0, count - 1)
+            if eng in ("BCorrect (FMM)", "TextGears API"):
+                expected += 1
+            if eng == "JSpell Free Web Checker":
+                expected += 3
+            self.assertEqual(len(plot_lines), expected, f"{eng} segment count mismatch")
+
+        self.assertIn("JSpell projections at missing v1/v2 points", quality_text)
+        self.assertEqual(quality_text.count(">P</text>"), 2)
 
         # Dynamic site range and sharp square corners (no rounded legend cards).
         self.assertIn("FIXED ANCHOR", quality_text)

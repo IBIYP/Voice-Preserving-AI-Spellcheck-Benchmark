@@ -5,6 +5,7 @@ frozen, and there are no results under it yet.
 
 ## Protocol and scoring
 
+- [Tools included in the benchmark](../tools-we-test.md)
 - [Benchmark versions and the proposed v0.5 test](benchmark-versions/README.md)
 - [Quick and Dirty Guide for Running the Benchmark](quick-start/quick-and-dirty-guide.md)
 - [Trying Your Own Test Data](quick-start/trying-your-own-test-data.md)

@@ -39,6 +39,7 @@ JSPELL_WEB_ENGINE = "JSpell Free Web Checker"
 LANGUAGETOOL_API_ENGINE = "LanguageTool API"
 LANGUAGETOOL_WEB_ENGINE = "LanguageTool (Web)"
 DEEPL_ENGINE = "DeepL Write"
+SAPLING_ENGINE = "Sapling Grammar Checker"
 ENGINE_NAMES = ("BCorrect (FMM)", "TextGears API", JSPELL_ENGINE)
 REQUEST_INTERVAL_SECONDS = 0.25
 SCORING_WEIGHTS = {
@@ -573,6 +574,7 @@ def _available_repeat_engines(outputs):
         LANGUAGETOOL_API_ENGINE,
         LANGUAGETOOL_WEB_ENGINE,
         DEEPL_ENGINE,
+        SAPLING_ENGINE,
     ):
         if all(optional_engine in passage_outputs for passage_outputs in outputs.values()):
             engines.append(optional_engine)

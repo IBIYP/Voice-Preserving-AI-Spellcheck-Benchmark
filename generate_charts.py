@@ -3,6 +3,7 @@
 import html
 import json
 import math
+from datetime import date
 from pathlib import Path
 
 
@@ -11,6 +12,8 @@ RESULTS_PATH = ROOT / "raw_results" / "blind_4pillars_eval_run_v4.json"
 PAIRED_RESULTS_PATH = ROOT / "raw_results" / "h_suite_locale_eval_v1.json"
 QUALITY_HISTORY_PATH = ROOT / "raw_results" / "quality_history.json"
 WEEKLY_HISTORY_PATH = ROOT / "raw_results" / "h_suite_weekly_history.json"
+V4_REPEAT_SCORE_PATH = ROOT / "raw_results" / "h_suite_repeat_v4_scores.json"
+V4_RETEST_SCORE_PATH = ROOT / "raw_results" / "h_suite_repeat_v4_retest_2026-12-19_scores.json"
 ASSETS = ROOT / "assets"
 
 CURRENT_ENGINE_COLORS = {
@@ -258,10 +261,35 @@ def _write_svg(filename, lines):
     print(f"Generated assets/{filename}")
 
 
+def _weekly_chart_entries(history_path=WEEKLY_HISTORY_PATH):
+    """Load measured weekly batches and append the separate same-input retest."""
+    history_path = Path(history_path)
+    if not history_path.exists():
+        return []
+    with history_path.open("r", encoding="utf-8") as file:
+        entries = json.load(file).get("entries", [])
+    if V4_RETEST_SCORE_PATH.exists():
+        with V4_RETEST_SCORE_PATH.open("r", encoding="utf-8") as file:
+            score = json.load(file)
+        retest_scores = score.get("new_repeat_suite", {}).get("engine_summary", {})
+        if retest_scores:
+            entries = [
+                *entries,
+                {
+                    "week_start_date": "2026-12-20",
+                    "suite_id": "h-suite-repeat-v4-retest",
+                    "chart_label": "v4 retest",
+                    "chart_short_tag": "v4-retest",
+                    "comparison_only": True,
+                    "provider_scores": retest_scores,
+                },
+            ]
+    return entries
+
+
 def build_quality_chart(scores):
     if WEEKLY_HISTORY_PATH.exists():
-        with WEEKLY_HISTORY_PATH.open("r", encoding="utf-8") as file:
-            entries = json.load(file).get("entries", [])
+        entries = _weekly_chart_entries()
         if entries:
             site_range = _format_count_range(entries, "quality_composite", "sites")
             _build_single_history_line_chart(
@@ -578,8 +606,7 @@ def build_diagnostic_chart(scores):
         for result in scores.values()
     )
     if not has_missing_rate and WEEKLY_HISTORY_PATH.exists():
-        with WEEKLY_HISTORY_PATH.open("r", encoding="utf-8") as file:
-            entries = json.load(file).get("entries", [])
+        entries = _weekly_chart_entries()
         if entries:
             site_range = _format_count_range(entries, "unapproved_edit_rate", "sites")
             _build_single_history_line_chart(
@@ -1196,12 +1223,11 @@ def _build_single_history_line_chart(
     lower_is_better=False,
     preferred_y_max=100,
 ):
-    """Build a two-panel chart separating the v0.4 fixed anchor from fresh repeat runs.
+    """Separate the fixed anchor from fresh batches and label JSpell estimates.
 
     Left panel: v0.4 fixed H-suite anchor (all 7 engines evaluated on the same
-    baseline set). Right panel: measured fresh repeat runs only, with no
-    carry-forward lines across unmeasured batches and a consistent core-cohort
-    average for comparing batch difficulty.
+    baseline set). Right panel: measured fresh repeat runs plus hollow P-marked
+    projections for JSpell web v1/v2, and a measured core-cohort average.
     """
     width, height = 1220, 528
     svg = _start_svg(width, height, title, subtitle)
@@ -1217,10 +1243,16 @@ def _build_single_history_line_chart(
 
     time_points = [
         {
-            "label": entry.get("suite_id", "batch").replace("h-suite-", ""),
-            "short_tag": entry.get("suite_id", "batch").replace("h-suite-repeat-", ""),
+            "label": entry.get(
+                "chart_label", entry.get("suite_id", "batch").replace("h-suite-", "")
+            ),
+            "short_tag": entry.get(
+                "chart_short_tag",
+                entry.get("suite_id", "batch").replace("h-suite-repeat-", ""),
+            ),
             "date": entry.get("week_start_date", ""),
             "scores": entry.get("provider_scores", {}),
+            "comparison_only": bool(entry.get("comparison_only", False)),
         }
         for entry in entries
     ]
@@ -1271,7 +1303,7 @@ def _build_single_history_line_chart(
     svg.append(
         f'<text x="{(repeat_left + repeat_right) / 2:g}" y="83" fill="#8b949e" '
         'font-size="10" font-weight="700" letter-spacing="0.6" text-anchor="middle">'
-        'FRESH REPEAT BATCHES (10 NEW PASSAGES EACH - DIFFERENT SETS)</text>'
+        'FRESH REPEAT BATCHES + SAME-INPUT RETEST</text>'
     )
     svg.append(
         f'<line x1="{divider_x}" y1="74" x2="{divider_x}" y2="444" '
@@ -1354,12 +1386,46 @@ def _build_single_history_line_chart(
         else:
             anchor_only_engines.append(engine)
 
-    # Core cohort: engines measured across every repeat batch so the batch-difficulty
+    # The JSpell free web checker was not collected for repeat-v1/v2. For a
+    # clearly labeled rough estimate, project its measured repeat-v4 value
+    # backward into those two gaps. These points never enter batch averages.
+    projected_jspell = []
+    jspell_engine = "JSpell Free Web Checker"
+    jspell_values = [
+        (idx, _extract_metric(tp["scores"].get(jspell_engine), metric_key))
+        for idx, tp in enumerate(merged_time_points)
+    ]
+    measured_jspell = [(idx, val) for idx, val in jspell_values if val is not None]
+    v4_jspell_value = next(
+        (
+            value
+            for tp in merged_time_points
+            if tp["short_tag"] == "v4"
+            for value in [_extract_metric(tp["scores"].get(jspell_engine), metric_key)]
+            if value is not None
+        ),
+        None,
+    )
+    if measured_jspell and v4_jspell_value is not None:
+        projection_value = v4_jspell_value
+        projected_jspell = [
+            (idx, x_positions[idx], y_for(projection_value), projection_value)
+            for idx, tp in enumerate(merged_time_points)
+            if tp["short_tag"] in {"v1", "v2"}
+            and _extract_metric(tp["scores"].get(jspell_engine), metric_key) is None
+        ]
+
+    # Core cohort: engines measured across every fresh repeat batch so the batch-difficulty
     # average does not swing when lower-scoring or spelling-only tools enter/leave.
+    fresh_point_count = sum(not tp["comparison_only"] for tp in merged_time_points)
     common_engines = [
         eng
         for eng in retested_engines
-        if len(engine_series[eng]["pts"]) == n_pts
+        if sum(
+            any(pt[0] == idx for pt in engine_series[eng]["pts"])
+            for idx, tp in enumerate(merged_time_points)
+            if not tp["comparison_only"]
+        ) == fresh_point_count
     ]
     use_core_cohort = len(common_engines) >= 2
 
@@ -1417,9 +1483,17 @@ def _build_single_history_line_chart(
             )
 
     # Draw spread bands + consistent core-average line across repeat batches.
-    batch_stats = [_column_stats(tp["scores"]) for tp in merged_time_points]
+    batch_stats = [
+        None if tp["comparison_only"] else _column_stats(tp["scores"])
+        for tp in merged_time_points
+    ]
     for x, stat, tp in zip(x_positions, batch_stats, merged_time_points):
         if stat is None:
+            if tp["comparison_only"]:
+                svg.append(
+                    f'<text x="{x:g}" y="{y_bottom + 48}" fill="#8b949e" '
+                    'font-size="9.5" text-anchor="middle">same v4 inputs</text>'
+                )
             continue
         mean, lo, hi, n = stat
         y_hi, y_lo = y_for(hi), y_for(lo)
@@ -1504,6 +1578,46 @@ def _build_single_history_line_chart(
                     f'stroke="{color}" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.4"/>'
                 )
 
+    if projected_jspell:
+        project_color = CURRENT_ENGINE_COLORS[jspell_engine]
+        projection_pairs = list(zip(projected_jspell, projected_jspell[1:]))
+        for first, second in projection_pairs:
+            svg.append(
+                f'<line x1="{first[1] + 21:g}" y1="{first[2]:g}" '
+                f'x2="{second[1] + 21:g}" y2="{second[2]:g}" '
+                f'stroke="{project_color}" stroke-width="2.2" '
+                'stroke-dasharray="1 5" stroke-linecap="round" opacity="0.95"/>'
+            )
+        for idx, x, y, value in projected_jspell:
+            px = x + 21
+            svg.append(
+                f'<circle cx="{px:g}" cy="{y:g}" r="5.4" fill="#0d1117" '
+                f'stroke="{project_color}" stroke-width="1.8"/>'
+            )
+            svg.append(
+                f'<text x="{px:g}" y="{y + 2.8:g}" fill="{project_color}" '
+                'font-size="7" font-weight="700" text-anchor="middle">P</text>'
+            )
+        last_projection = projected_jspell[-1]
+        next_measured = next(
+            (
+                point
+                for point in engine_series.get(jspell_engine, {}).get("pts", [])
+                if point[0] > last_projection[0]
+            ),
+            None,
+        )
+        if next_measured is not None and next_measured[0] == last_projection[0] + 1:
+            actual_x = next_measured[1] + repeat_x_offsets[next_measured[0]].get(
+                jspell_engine, 0.0
+            )
+            svg.append(
+                f'<line x1="{last_projection[1] + 21:g}" y1="{last_projection[2]:g}" '
+                f'x2="{actual_x:g}" y2="{next_measured[2]:g}" '
+                f'stroke="{project_color}" stroke-width="2.2" '
+                'stroke-dasharray="1 5" stroke-linecap="round" opacity="0.95"/>'
+            )
+
     # Draw v0.4 anchor markers (filled for retested engines, hollow for anchor-only tools).
     for engine in anchor_only_engines + retested_engines:
         info = engine_series[engine]
@@ -1518,7 +1632,6 @@ def _build_single_history_line_chart(
         svg.append(_marker_svg(style["marker"], mx, my, color, filled=info["has_repeat"]))
 
     # Draw measured repeat markers and collect latest-batch right-edge labels.
-    latest_batch_idx = n_pts - 1
     latest_end_labels = []
     for engine in retested_engines:
         pts = engine_series[engine]["pts"]
@@ -1529,7 +1642,7 @@ def _build_single_history_line_chart(
         for batch_idx, x, y, val, _tag in pts:
             mx = x + repeat_x_offsets[batch_idx].get(engine, 0.0)
             svg.append(_marker_svg(style["marker"], mx, y, color, filled=True))
-            if batch_idx == latest_batch_idx:
+            if pts and batch_idx == pts[-1][0]:
                 latest_end_labels.append((engine, y, val, color))
 
     adjusted_end_y = _spread_label_ys(
@@ -1715,8 +1828,10 @@ def _build_single_history_line_chart(
 
     footnote = (
         "Left panel shows the v0.4 fixed anchor (hollow markers = anchor-only tools not "
-        "yet retested). Right panel plots measured repeat runs only with no carry-forward "
-        "lines (TextGears switched from /spelling to /correct in v2). "
+        "yet retested). Right panel shows fresh repeat runs and the separate same-input "
+        "v4 retest. JSpell v1/v2 use P-marked projections copied from measured v4; "
+        "projections are excluded from batch averages. "
+        "TextGears switched from /spelling to /correct in v2. "
         f"{core_phrase} Batches use different passages: compare engines within each batch."
     )
     footnote_lines = _wrap_text(footnote, max_chars=132)
@@ -1743,9 +1858,7 @@ def build_weekly_history_chart(baseline_summary, history_path=WEEKLY_HISTORY_PAT
     path = Path(history_path)
     if not path.exists():
         return
-    with path.open("r", encoding="utf-8") as file:
-        history = json.load(file)
-    entries = history.get("entries", [])
+    entries = _weekly_chart_entries(path)
     if not entries:
         return
 
@@ -1797,6 +1910,432 @@ def build_weekly_history_chart(baseline_summary, history_path=WEEKLY_HISTORY_PAT
         )
 
 
+def build_same_input_retest_charts():
+    """Plot the repeat-v4 same-input retest outside the fresh-batch trends."""
+    if not V4_REPEAT_SCORE_PATH.exists() or not V4_RETEST_SCORE_PATH.exists():
+        print("Skipped same-input retest charts: v4 comparison score files are missing.")
+        return
+
+    with V4_REPEAT_SCORE_PATH.open("r", encoding="utf-8") as file:
+        original = json.load(file)["new_repeat_suite"]["engine_summary"]
+    with V4_RETEST_SCORE_PATH.open("r", encoding="utf-8") as file:
+        retest = json.load(file)["new_repeat_suite"]["engine_summary"]
+
+    preferred_order = (
+        "BCorrect (FMM)",
+        "TextGears API",
+        "LanguageTool (Web)",
+        "JSpell Free Web Checker",
+        "Sapling Grammar Checker",
+    )
+    engines = [engine for engine in preferred_order if engine in retest]
+
+    # Composite: paired bars for providers with original repeat-v4 results;
+    # Sapling is shown as retest-only because it had no original v4 repeat run.
+    width = 1220
+    row_gap = 72
+    height = 108 + len(engines) * row_gap + 82
+    svg = _start_svg(
+        width,
+        height,
+        "SAME-INPUT V4 RETEST: QUALITY COMPOSITE",
+        "Original repeat-v4 run (Dec 16) vs. same-passage retest (Dec 20) | v0.4 weights",
+    )
+    x0, chart_w, label_x = 320, 760, 300
+    for pct in (0, 25, 50, 75, 100):
+        x = x0 + chart_w * pct / 100
+        svg.append(
+            f'<line x1="{x:g}" y1="72" x2="{x:g}" y2="{height - 55}" '
+            'stroke="#30363d" stroke-width="1"/>'
+        )
+        svg.append(
+            f'<text x="{x:g}" y="{height - 34}" fill="#8b949e" font-size="10" '
+            f'text-anchor="middle">{pct}%</text>'
+        )
+
+    for index, engine in enumerate(engines):
+        y = 85 + index * row_gap
+        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        svg.append(
+            f'<text x="{label_x}" y="{y + 27}" fill="{color}" font-size="12" '
+            f'text-anchor="end">{html.escape(engine)}</text>'
+        )
+        old = original.get(engine)
+        if old is None:
+            svg.append(
+                f'<text x="{x0}" y="{y + 16}" fill="#8b949e" font-size="10">'
+                'No original repeat-v4 result</text>'
+            )
+        else:
+            score = old["quality_composite"]
+            bar_w = chart_w * score / 100
+            svg.append(
+                f'<rect x="{x0}" y="{y}" width="{bar_w:.2f}" height="18" '
+                f'fill="{color}" opacity="0.35" stroke="{color}" stroke-width="1"/>'
+            )
+            svg.append(
+                f'<text x="{x0 + bar_w + 7:.2f}" y="{y + 14}" fill="#c9d1d9" '
+                f'font-size="10.5">{score:.1f}% original</text>'
+            )
+        score = retest[engine]["quality_composite"]
+        bar_w = chart_w * score / 100
+        retest_y = y + 25
+        svg.append(
+            f'<rect x="{x0}" y="{retest_y}" width="{bar_w:.2f}" height="18" '
+            f'fill="{color}" stroke="#f0f6fc" stroke-width="0.8"/>'
+        )
+        svg.append(
+            f'<text x="{x0 + bar_w + 7:.2f}" y="{retest_y + 14}" fill="#f0f6fc" '
+            f'font-size="10.5" font-weight="700">{score:.1f}% retest</text>'
+        )
+
+    svg.append(
+        f'<text x="{width / 2:g}" y="{height - 8}" fill="#8b949e" font-size="10" '
+        'text-anchor="middle">Sapling has no original repeat-v4 result; all bars are measured outputs.</text>'
+    )
+    _write_svg("h_suite_v4_retest_quality.svg", svg)
+
+    # Retest pillar values only; these are point measurements on this batch.
+    columns = (
+        ("Spelling", "spelling_accuracy", "spelling_target_count"),
+        ("Grammar", "grammar_accuracy", "grammar_target_count"),
+        ("Voice", "voice_preservation", None),
+    )
+    width = 1220
+    height = 116 + len(engines) * 58 + 66
+    svg = _start_svg(
+        width,
+        height,
+        "SAME-INPUT V4 RETEST: QUALITY PILLARS",
+        "Retest point scores only | 47 spelling targets, 9 grammar targets, 10 passages for voice",
+    )
+    left = 300
+    col_w = 280
+    for col_index, (label, _metric, _count) in enumerate(columns):
+        cx = left + col_index * col_w + col_w / 2
+        svg.append(
+            f'<text x="{cx}" y="86" fill="#f0f6fc" font-size="13" '
+            f'font-weight="700" text-anchor="middle">{label}</text>'
+        )
+    for row, engine in enumerate(engines):
+        y = 104 + row * 58
+        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        svg.append(
+            f'<text x="{left - 12}" y="{y + 18}" fill="{color}" font-size="11" '
+            f'text-anchor="end">{html.escape(engine)}</text>'
+        )
+        for col_index, (label, metric, _count) in enumerate(columns):
+            score = retest[engine][metric]
+            x = left + col_index * col_w + 28
+            bar_w = 205
+            svg.append(
+                f'<rect x="{x}" y="{y}" width="{bar_w}" height="22" '
+                'fill="#161b22" stroke="#30363d" stroke-width="1"/>'
+            )
+            svg.append(
+                f'<rect x="{x}" y="{y}" width="{bar_w * score / 100:.2f}" '
+                f'height="22" fill="{color}" opacity="0.82"/>'
+            )
+            svg.append(
+                f'<text x="{x + bar_w + 7}" y="{y + 16}" fill="#f0f6fc" '
+                f'font-size="10.5" font-weight="700">{score:.1f}%</text>'
+            )
+    svg.append(
+        f'<text x="{width / 2:g}" y="{height - 10}" fill="#8b949e" font-size="10" '
+        'text-anchor="middle">Point estimates from one batch; no confidence intervals shown.</text>'
+    )
+    _write_svg("h_suite_v4_retest_pillars.svg", svg)
+
+    # Correction-site diagnostic; lower rates indicate fewer unapproved edits.
+    width = 1060
+    height = 108 + len(engines) * 52 + 72
+    svg = _start_svg(
+        width,
+        height,
+        "SAME-INPUT V4 RETEST: UNAPPROVED EDITS",
+        "Correction-site diagnostic only | lower is better; not a semantic or hallucination rate",
+    )
+    x0, chart_w = 310, 620
+    max_rate = 35
+    for pct in (0, 10, 20, 30):
+        x = x0 + chart_w * pct / max_rate
+        svg.append(
+            f'<line x1="{x:g}" y1="70" x2="{x:g}" y2="{height - 58}" '
+            'stroke="#30363d" stroke-width="1"/>'
+        )
+        svg.append(
+            f'<text x="{x:g}" y="{height - 36}" fill="#8b949e" font-size="10" '
+            f'text-anchor="middle">{pct}%</text>'
+        )
+    for index, engine in enumerate(engines):
+        result = retest[engine]
+        y = 86 + index * 52
+        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        rate = result["unapproved_edit_rate"]
+        bar_w = chart_w * min(rate, max_rate) / max_rate
+        svg.append(
+            f'<text x="{x0 - 12}" y="{y + 17}" fill="{color}" font-size="11" '
+            f'text-anchor="end">{html.escape(engine)}</text>'
+        )
+        svg.append(
+            f'<rect x="{x0}" y="{y}" width="{bar_w:.2f}" height="23" '
+            f'fill="{color}" opacity="0.82"/>'
+        )
+        svg.append(
+            f'<text x="{x0 + bar_w + 8:.2f}" y="{y + 17}" fill="#f0f6fc" '
+            f'font-size="10.5" font-weight="700">{result["unapproved_edits"]} / '
+            f'{result["correction_site_count"]} ({rate:.1f}%)</text>'
+        )
+    svg.append(
+        f'<text x="{width / 2:g}" y="{height - 9}" fill="#8b949e" font-size="10" '
+        'text-anchor="middle">Edits at annotated correction sites only.</text>'
+    )
+    _write_svg("h_suite_v4_retest_unapproved.svg", svg)
+
+
+def build_all_tools_endpoint_estimate_chart(baseline_summary):
+    """Plot rough straight-line estimates between Nov 16 and Dec 20 endpoints."""
+    entries = _weekly_chart_entries()
+    if not entries or not V4_RETEST_SCORE_PATH.exists():
+        print("Skipped endpoint estimate chart: weekly or retest scores are missing.")
+        return
+
+    start_date = date(2026, 11, 16)
+    end_date = date(2026, 12, 20)
+    dates = [
+        ("repeat-v1", date(2026, 11, 16)),
+        ("repeat-v2", date(2026, 11, 19)),
+        ("repeat-v3", date(2026, 11, 30)),
+        ("repeat-v4", date(2026, 12, 16)),
+        ("v4 retest", date(2026, 12, 20)),
+    ]
+
+    with V4_RETEST_SCORE_PATH.open("r", encoding="utf-8") as file:
+        retest = json.load(file)["new_repeat_suite"]["engine_summary"]
+
+    measured = {engine: [] for engine in CURRENT_ENGINE_COLORS}
+    for entry in entries:
+        if entry.get("comparison_only"):
+            continue
+        when = date.fromisoformat(entry["week_start_date"])
+        tag = entry.get("suite_id", "batch").replace("h-suite-repeat-", "")
+        for engine, scores in entry.get("provider_scores", {}).items():
+            canonical = "LanguageTool API" if engine == "LanguageTool (Web)" else engine
+            if canonical in measured and scores.get("quality_composite") is not None:
+                measured[canonical].append((when, scores["quality_composite"], tag))
+    for engine, scores in retest.items():
+        if engine in measured:
+            measured[engine].append((end_date, scores["quality_composite"], "v4 retest"))
+
+    v4_scores = next(
+        entry["provider_scores"]
+        for entry in entries
+        if entry.get("suite_id") == "h-suite-repeat-v4"
+    )
+    v4_scores = {
+        ("LanguageTool API" if engine == "LanguageTool (Web)" else engine): scores
+        for engine, scores in v4_scores.items()
+    }
+
+    endpoint_values = {}
+    endpoint_notes = {}
+    for engine in CURRENT_ENGINE_COLORS:
+        points = sorted(measured[engine], key=lambda point: point[0])
+        start_point = next((point for point in points if point[2] == "v1"), None)
+        end_point = next((point for point in points if point[2] == "v4 retest"), None)
+        start_note = "measured v1" if start_point else ""
+        end_note = "measured Dec 20 retest" if end_point else ""
+
+        if engine == "JSpell Free Web Checker":
+            start_value = v4_scores[engine]["quality_composite"]
+            start_note = "v4 score held back (constant-quality assumption)"
+        elif engine == "LanguageTool API" and start_point is None:
+            nearest = next(point for point in points if point[2] == "v2")
+            start_value = nearest[1]
+            start_note = "v2 web score held back to Nov 16"
+        elif engine == "Sapling Grammar Checker":
+            start_value = baseline_summary[engine]["quality_composite"]
+            start_note = "Nov 14 fixed-anchor score used as Nov 16 proxy"
+        elif engine == "Grammarly Free Grammar Checker":
+            start_value = baseline_summary[engine]["quality_composite"]
+            start_note = "Nov 14 fixed-anchor score used as Nov 16 proxy"
+        else:
+            start_value = start_point[1]
+
+        if end_point:
+            end_value = end_point[1]
+        elif engine == "LanguageTool API":
+            end_value = v4_scores[engine]["quality_composite"]
+            end_note = "v4 API score held forward after Dec 16 timeout"
+        elif engine == "Grammarly Free Grammar Checker":
+            end_value = start_value
+            end_note = "fixed-anchor score held flat (no repeat run)"
+        else:
+            # This fallback keeps a provider visible if a future retest omits it.
+            end_value = points[-1][1] if points else start_value
+            end_note = "latest available score held forward"
+
+        endpoint_values[engine] = (float(start_value), float(end_value))
+        endpoint_notes[engine] = (start_note, end_note)
+
+    width, height = 1480, 660
+    svg = _start_svg(
+        width,
+        height,
+        "ALL TOOLS: ROUGH LINEAR ESTIMATES",
+        "Quality composite | straight-line interpolation between Nov 16 and Dec 20 endpoint assumptions",
+    )
+    plot_left, plot_right = 90, 1010
+    plot_top, plot_bottom = 100, 430
+    plot_height = plot_bottom - plot_top
+    total_days = (end_date - start_date).days
+
+    def x_for(when):
+        return plot_left + (when - start_date).days * (plot_right - plot_left) / total_days
+
+    def y_for(value):
+        return plot_bottom - float(value) * plot_height / 100
+
+    for pct in (0, 25, 50, 75, 100):
+        y = y_for(pct)
+        svg.append(
+            f'<line x1="{plot_left}" y1="{y:g}" x2="{plot_right}" y2="{y:g}" '
+            f'stroke="#30363d" stroke-width="1"'
+            f'{"" if pct == 0 else " stroke-dasharray=\"3 3\""}/>'
+        )
+        svg.append(
+            f'<text x="{plot_left - 12}" y="{y + 4:g}" fill="#8b949e" '
+            f'font-size="10.5" text-anchor="end">{pct}%</text>'
+        )
+
+    for label, when in dates:
+        x = x_for(when)
+        svg.append(
+            f'<line x1="{x:g}" y1="{plot_top}" x2="{x:g}" y2="{plot_bottom}" '
+            'stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>'
+        )
+        svg.append(
+            f'<text x="{x:g}" y="{plot_bottom + 21}" fill="#f0f6fc" '
+            f'font-size="10.5" font-weight="700" text-anchor="middle">'
+            f'{html.escape(label)}</text>'
+        )
+        svg.append(
+            f'<text x="{x:g}" y="{plot_bottom + 36}" fill="#8b949e" '
+            f'font-size="9.5" text-anchor="middle">{when.isoformat()}</text>'
+        )
+
+    # Endpoint-linear estimate lines. The source notes below identify every
+    # endpoint that is carried from a nearby observation or another suite.
+    for engine, (start_value, end_value) in endpoint_values.items():
+        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        estimate_points = []
+        for label, when in dates:
+            fraction = (when - start_date).days / total_days
+            value = start_value + (end_value - start_value) * fraction
+            estimate_points.append((x_for(when), y_for(value), value, label))
+        for (x1, y1, _v1, _tag1), (x2, y2, _v2, _tag2) in zip(
+            estimate_points, estimate_points[1:]
+        ):
+            svg.append(
+                f'<line x1="{x1:g}" y1="{y1:g}" x2="{x2:g}" y2="{y2:g}" '
+                f'stroke="{color}" stroke-width="2" stroke-dasharray="4 4" '
+                'opacity="0.8"/>'
+            )
+        for x, y, value, label in estimate_points:
+            svg.append(
+                f'<circle cx="{x:g}" cy="{y:g}" r="3.5" fill="#0d1117" '
+                f'stroke="{color}" stroke-width="1.2"><title>{html.escape(engine)} '
+                f'estimate: {value:.1f}% at {html.escape(label)}</title></circle>'
+            )
+
+    # Actual repeat and same-input retest observations sit on top of the estimate.
+    for engine, points in measured.items():
+        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        for when, value, tag in points:
+            x, y = x_for(when), y_for(value)
+            svg.append(
+                f'<circle cx="{x:g}" cy="{y:g}" r="5" fill="{color}" '
+                f'stroke="#0d1117" stroke-width="1.4"><title>{html.escape(engine)} '
+                f'measured: {value:.1f}% ({html.escape(tag)})</title></circle>'
+            )
+
+    # Fixed-anchor proxy markers for tools with no v1 observations.
+    for engine in ("Sapling Grammar Checker", "Grammarly Free Grammar Checker"):
+        value = baseline_summary[engine]["quality_composite"]
+        color = CURRENT_ENGINE_COLORS[engine]
+        x, y = x_for(start_date), y_for(value)
+        svg.append(
+            f'<rect x="{x - 5:g}" y="{y - 5:g}" width="10" height="10" '
+            f'fill="#0d1117" stroke="{color}" stroke-width="1.8">'
+            f'<title>{html.escape(engine)} fixed-anchor proxy: {value:.1f}% '
+            '(Nov 14, not a repeat-v1 measurement)</title></rect>'
+        )
+
+    # Legend and explicit interpolation assumptions.
+    legend_x = 1050
+    svg.append(
+        f'<line x1="{legend_x}" y1="94" x2="{legend_x + 30}" y2="94" '
+        'stroke="#c9d1d9" stroke-width="2" stroke-dasharray="4 4"/>'
+    )
+    svg.append(
+        f'<text x="{legend_x + 40}" y="98" fill="#c9d1d9" font-size="10.5">'
+        'linear endpoint estimate</text>'
+    )
+    svg.append(
+        f'<circle cx="{legend_x + 15}" cy="116" r="5" fill="#8b949e" '
+        'stroke="#0d1117" stroke-width="1.2"/>'
+    )
+    svg.append(
+        f'<text x="{legend_x + 40}" y="120" fill="#c9d1d9" font-size="10.5">'
+        'measured repeat / retest score</text>'
+    )
+    svg.append(
+        f'<rect x="{legend_x + 10}" y="132" width="10" height="10" '
+        'fill="#0d1117" stroke="#c9d1d9" stroke-width="1.5"/>'
+    )
+    svg.append(
+        f'<text x="{legend_x + 40}" y="141" fill="#c9d1d9" font-size="10.5">'
+        'fixed-anchor proxy</text>'
+    )
+
+    note_lines = [
+        "Endpoint assumptions (all values are quality composites):",
+        "BCorrect/TextGears: measured endpoints; DeepL: measured v1 and Dec 20.",
+        "DeepL Dec 20 used sub-200-character chunks; earlier chunking unrecorded.",
+        "JSpell: v4 free-web score held back to Nov 16 (constant-quality assumption); Dec 20 measured.",
+        "LanguageTool: v2 web score held back; v4 API score held forward after Dec 20 timeout.",
+        "Sapling: Nov 14 fixed-anchor score used as Nov 16 proxy; Dec 20 retest measured.",
+        "Grammarly: Nov 14 fixed-anchor score held flat through Dec 20; no repeat retest.",
+        "These dotted lines are rough endpoint estimates, not measured trend lines.",
+    ]
+    for index, line in enumerate(note_lines):
+        svg.append(
+            f'<text x="{legend_x}" y="{178 + index * 24}" fill="'
+            f'{"#f0f6fc" if index == 0 else "#8b949e"}" font-size="'
+            f'{"10.5" if index == 0 else "9.5"}" font-weight="'
+            f'{"700" if index == 0 else "400"}">{html.escape(line)}</text>'
+        )
+
+    # Engine key with each provider's established colour.
+    key_y = 400
+    key_x = 1050
+    for index, engine in enumerate(CURRENT_ENGINE_COLORS):
+        col = index // 4
+        row = index % 4
+        x = key_x + col * 205
+        y = key_y + row * 21
+        color = CURRENT_ENGINE_COLORS[engine]
+        svg.append(
+            f'<line x1="{x}" y1="{y}" x2="{x + 22}" y2="{y}" '
+            f'stroke="{color}" stroke-width="2" stroke-dasharray="4 4"/>'
+        )
+        svg.append(
+            f'<text x="{x + 30}" y="{y + 4}" fill="{color}" font-size="9.2">'
+            f'{html.escape(_short_engine_name(engine))}</text>'
+        )
+    _write_svg("h_suite_all_tools_linear_estimate.svg", svg)
+
+
 if __name__ == "__main__":
     ASSETS.mkdir(exist_ok=True)
     summary = _load_results()
@@ -1808,6 +2347,9 @@ if __name__ == "__main__":
     build_quality_history_chart(_load_quality_history())
     if WEEKLY_HISTORY_PATH.exists():
         build_weekly_history_chart(summary, WEEKLY_HISTORY_PATH)
+    build_same_input_retest_charts()
+    if WEEKLY_HISTORY_PATH.exists() and V4_RETEST_SCORE_PATH.exists():
+        build_all_tools_endpoint_estimate_chart(summary)
     if PAIRED_RESULTS_PATH.exists():
         paired_results = _load_paired_results()
         build_paired_locale_quality_chart(paired_results)

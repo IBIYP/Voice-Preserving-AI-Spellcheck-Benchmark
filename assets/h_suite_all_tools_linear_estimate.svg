@@ -1,0 +1,145 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1480 660" style="background:#0d1117; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<rect x="1" y="1" width="1478" height="658" fill="none" stroke="#30363d" stroke-width="1"/>
+<text x="740" y="32" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle">ALL TOOLS: ROUGH LINEAR ESTIMATES</text>
+<text x="740" y="54" fill="#8b949e" font-size="13" text-anchor="middle">Quality composite | straight-line interpolation between Nov 16 and Dec 20 endpoint assumptions</text>
+<line x1="90" y1="430" x2="1010" y2="430" stroke="#30363d" stroke-width="1"/>
+<text x="78" y="434" fill="#8b949e" font-size="10.5" text-anchor="end">0%</text>
+<line x1="90" y1="347.5" x2="1010" y2="347.5" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="78" y="351.5" fill="#8b949e" font-size="10.5" text-anchor="end">25%</text>
+<line x1="90" y1="265" x2="1010" y2="265" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="78" y="269" fill="#8b949e" font-size="10.5" text-anchor="end">50%</text>
+<line x1="90" y1="182.5" x2="1010" y2="182.5" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="78" y="186.5" fill="#8b949e" font-size="10.5" text-anchor="end">75%</text>
+<line x1="90" y1="100" x2="1010" y2="100" stroke="#30363d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="78" y="104" fill="#8b949e" font-size="10.5" text-anchor="end">100%</text>
+<line x1="90" y1="100" x2="90" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="90" y="451" fill="#f0f6fc" font-size="10.5" font-weight="700" text-anchor="middle">repeat-v1</text>
+<text x="90" y="466" fill="#8b949e" font-size="9.5" text-anchor="middle">2026-11-16</text>
+<line x1="171.176" y1="100" x2="171.176" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="171.176" y="451" fill="#f0f6fc" font-size="10.5" font-weight="700" text-anchor="middle">repeat-v2</text>
+<text x="171.176" y="466" fill="#8b949e" font-size="9.5" text-anchor="middle">2026-11-19</text>
+<line x1="468.824" y1="100" x2="468.824" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="468.824" y="451" fill="#f0f6fc" font-size="10.5" font-weight="700" text-anchor="middle">repeat-v3</text>
+<text x="468.824" y="466" fill="#8b949e" font-size="9.5" text-anchor="middle">2026-11-30</text>
+<line x1="901.765" y1="100" x2="901.765" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="901.765" y="451" fill="#f0f6fc" font-size="10.5" font-weight="700" text-anchor="middle">repeat-v4</text>
+<text x="901.765" y="466" fill="#8b949e" font-size="9.5" text-anchor="middle">2026-12-16</text>
+<line x1="1010" y1="100" x2="1010" y2="430" stroke="#21262d" stroke-width="1" stroke-dasharray="3 3"/>
+<text x="1010" y="451" fill="#f0f6fc" font-size="10.5" font-weight="700" text-anchor="middle">v4 retest</text>
+<text x="1010" y="466" fill="#8b949e" font-size="9.5" text-anchor="middle">2026-12-20</text>
+<line x1="90" y1="234.64" x2="171.176" y2="232.281" stroke="#F08060" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="232.281" x2="468.824" y2="223.634" stroke="#F08060" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="223.634" x2="901.765" y2="211.055" stroke="#F08060" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="211.055" x2="1010" y2="207.91" stroke="#F08060" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="234.64" r="3.5" fill="#0d1117" stroke="#F08060" stroke-width="1.2"><title>BCorrect (FMM) estimate: 59.2% at repeat-v1</title></circle>
+<circle cx="171.176" cy="232.281" r="3.5" fill="#0d1117" stroke="#F08060" stroke-width="1.2"><title>BCorrect (FMM) estimate: 59.9% at repeat-v2</title></circle>
+<circle cx="468.824" cy="223.634" r="3.5" fill="#0d1117" stroke="#F08060" stroke-width="1.2"><title>BCorrect (FMM) estimate: 62.5% at repeat-v3</title></circle>
+<circle cx="901.765" cy="211.055" r="3.5" fill="#0d1117" stroke="#F08060" stroke-width="1.2"><title>BCorrect (FMM) estimate: 66.3% at repeat-v4</title></circle>
+<circle cx="1010" cy="207.91" r="3.5" fill="#0d1117" stroke="#F08060" stroke-width="1.2"><title>BCorrect (FMM) estimate: 67.3% at v4 retest</title></circle>
+<line x1="90" y1="228.04" x2="171.176" y2="229.7" stroke="#58C4DC" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="229.7" x2="468.824" y2="235.785" stroke="#58C4DC" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="235.785" x2="901.765" y2="244.637" stroke="#58C4DC" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="244.637" x2="1010" y2="246.85" stroke="#58C4DC" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="228.04" r="3.5" fill="#0d1117" stroke="#58C4DC" stroke-width="1.2"><title>LanguageTool API estimate: 61.2% at repeat-v1</title></circle>
+<circle cx="171.176" cy="229.7" r="3.5" fill="#0d1117" stroke="#58C4DC" stroke-width="1.2"><title>LanguageTool API estimate: 60.7% at repeat-v2</title></circle>
+<circle cx="468.824" cy="235.785" r="3.5" fill="#0d1117" stroke="#58C4DC" stroke-width="1.2"><title>LanguageTool API estimate: 58.9% at repeat-v3</title></circle>
+<circle cx="901.765" cy="244.637" r="3.5" fill="#0d1117" stroke="#58C4DC" stroke-width="1.2"><title>LanguageTool API estimate: 56.2% at repeat-v4</title></circle>
+<circle cx="1010" cy="246.85" r="3.5" fill="#0d1117" stroke="#58C4DC" stroke-width="1.2"><title>LanguageTool API estimate: 55.5% at v4 retest</title></circle>
+<line x1="90" y1="268.3" x2="171.176" y2="256.74" stroke="#3FB950" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="256.74" x2="468.824" y2="214.355" stroke="#3FB950" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="214.355" x2="901.765" y2="152.703" stroke="#3FB950" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="152.703" x2="1010" y2="137.29" stroke="#3FB950" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="268.3" r="3.5" fill="#0d1117" stroke="#3FB950" stroke-width="1.2"><title>TextGears API estimate: 49.0% at repeat-v1</title></circle>
+<circle cx="171.176" cy="256.74" r="3.5" fill="#0d1117" stroke="#3FB950" stroke-width="1.2"><title>TextGears API estimate: 52.5% at repeat-v2</title></circle>
+<circle cx="468.824" cy="214.355" r="3.5" fill="#0d1117" stroke="#3FB950" stroke-width="1.2"><title>TextGears API estimate: 65.3% at repeat-v3</title></circle>
+<circle cx="901.765" cy="152.703" r="3.5" fill="#0d1117" stroke="#3FB950" stroke-width="1.2"><title>TextGears API estimate: 84.0% at repeat-v4</title></circle>
+<circle cx="1010" cy="137.29" r="3.5" fill="#0d1117" stroke="#3FB950" stroke-width="1.2"><title>TextGears API estimate: 88.7% at v4 retest</title></circle>
+<line x1="90" y1="156.1" x2="171.176" y2="157.818" stroke="#4F8BFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="157.818" x2="468.824" y2="164.117" stroke="#4F8BFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="164.117" x2="901.765" y2="173.279" stroke="#4F8BFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="173.279" x2="1010" y2="175.57" stroke="#4F8BFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="156.1" r="3.5" fill="#0d1117" stroke="#4F8BFF" stroke-width="1.2"><title>DeepL Write estimate: 83.0% at repeat-v1</title></circle>
+<circle cx="171.176" cy="157.818" r="3.5" fill="#0d1117" stroke="#4F8BFF" stroke-width="1.2"><title>DeepL Write estimate: 82.5% at repeat-v2</title></circle>
+<circle cx="468.824" cy="164.117" r="3.5" fill="#0d1117" stroke="#4F8BFF" stroke-width="1.2"><title>DeepL Write estimate: 80.6% at repeat-v3</title></circle>
+<circle cx="901.765" cy="173.279" r="3.5" fill="#0d1117" stroke="#4F8BFF" stroke-width="1.2"><title>DeepL Write estimate: 77.8% at repeat-v4</title></circle>
+<circle cx="1010" cy="175.57" r="3.5" fill="#0d1117" stroke="#4F8BFF" stroke-width="1.2"><title>DeepL Write estimate: 77.1% at v4 retest</title></circle>
+<line x1="90" y1="117.82" x2="171.176" y2="117.383" stroke="#E9DFA9" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="117.383" x2="468.824" y2="115.782" stroke="#E9DFA9" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="115.782" x2="901.765" y2="113.452" stroke="#E9DFA9" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="113.452" x2="1010" y2="112.87" stroke="#E9DFA9" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="117.82" r="3.5" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.2"><title>Sapling Grammar Checker estimate: 94.6% at repeat-v1</title></circle>
+<circle cx="171.176" cy="117.383" r="3.5" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.2"><title>Sapling Grammar Checker estimate: 94.7% at repeat-v2</title></circle>
+<circle cx="468.824" cy="115.782" r="3.5" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.2"><title>Sapling Grammar Checker estimate: 95.2% at repeat-v3</title></circle>
+<circle cx="901.765" cy="113.452" r="3.5" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.2"><title>Sapling Grammar Checker estimate: 95.9% at repeat-v4</title></circle>
+<circle cx="1010" cy="112.87" r="3.5" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.2"><title>Sapling Grammar Checker estimate: 96.1% at v4 retest</title></circle>
+<line x1="90" y1="242.23" x2="171.176" y2="242.23" stroke="#BC8CFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="242.23" x2="468.824" y2="242.23" stroke="#BC8CFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="242.23" x2="901.765" y2="242.23" stroke="#BC8CFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="242.23" x2="1010" y2="242.23" stroke="#BC8CFF" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="242.23" r="3.5" fill="#0d1117" stroke="#BC8CFF" stroke-width="1.2"><title>JSpell Free Web Checker estimate: 56.9% at repeat-v1</title></circle>
+<circle cx="171.176" cy="242.23" r="3.5" fill="#0d1117" stroke="#BC8CFF" stroke-width="1.2"><title>JSpell Free Web Checker estimate: 56.9% at repeat-v2</title></circle>
+<circle cx="468.824" cy="242.23" r="3.5" fill="#0d1117" stroke="#BC8CFF" stroke-width="1.2"><title>JSpell Free Web Checker estimate: 56.9% at repeat-v3</title></circle>
+<circle cx="901.765" cy="242.23" r="3.5" fill="#0d1117" stroke="#BC8CFF" stroke-width="1.2"><title>JSpell Free Web Checker estimate: 56.9% at repeat-v4</title></circle>
+<circle cx="1010" cy="242.23" r="3.5" fill="#0d1117" stroke="#BC8CFF" stroke-width="1.2"><title>JSpell Free Web Checker estimate: 56.9% at v4 retest</title></circle>
+<line x1="90" y1="111.55" x2="171.176" y2="111.55" stroke="#F778BA" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="171.176" y1="111.55" x2="468.824" y2="111.55" stroke="#F778BA" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="468.824" y1="111.55" x2="901.765" y2="111.55" stroke="#F778BA" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<line x1="901.765" y1="111.55" x2="1010" y2="111.55" stroke="#F778BA" stroke-width="2" stroke-dasharray="4 4" opacity="0.8"/>
+<circle cx="90" cy="111.55" r="3.5" fill="#0d1117" stroke="#F778BA" stroke-width="1.2"><title>Grammarly Free Grammar Checker estimate: 96.5% at repeat-v1</title></circle>
+<circle cx="171.176" cy="111.55" r="3.5" fill="#0d1117" stroke="#F778BA" stroke-width="1.2"><title>Grammarly Free Grammar Checker estimate: 96.5% at repeat-v2</title></circle>
+<circle cx="468.824" cy="111.55" r="3.5" fill="#0d1117" stroke="#F778BA" stroke-width="1.2"><title>Grammarly Free Grammar Checker estimate: 96.5% at repeat-v3</title></circle>
+<circle cx="901.765" cy="111.55" r="3.5" fill="#0d1117" stroke="#F778BA" stroke-width="1.2"><title>Grammarly Free Grammar Checker estimate: 96.5% at repeat-v4</title></circle>
+<circle cx="1010" cy="111.55" r="3.5" fill="#0d1117" stroke="#F778BA" stroke-width="1.2"><title>Grammarly Free Grammar Checker estimate: 96.5% at v4 retest</title></circle>
+<circle cx="90" cy="234.64" r="5" fill="#F08060" stroke="#0d1117" stroke-width="1.4"><title>BCorrect (FMM) measured: 59.2% (v1)</title></circle>
+<circle cx="171.176" cy="182.5" r="5" fill="#F08060" stroke="#0d1117" stroke-width="1.4"><title>BCorrect (FMM) measured: 75.0% (v2)</title></circle>
+<circle cx="468.824" cy="186.46" r="5" fill="#F08060" stroke="#0d1117" stroke-width="1.4"><title>BCorrect (FMM) measured: 73.8% (v3)</title></circle>
+<circle cx="901.765" cy="232.99" r="5" fill="#F08060" stroke="#0d1117" stroke-width="1.4"><title>BCorrect (FMM) measured: 59.7% (v4)</title></circle>
+<circle cx="1010" cy="207.91" r="5" fill="#F08060" stroke="#0d1117" stroke-width="1.4"><title>BCorrect (FMM) measured: 67.3% (v4 retest)</title></circle>
+<circle cx="171.176" cy="228.04" r="5" fill="#58C4DC" stroke="#0d1117" stroke-width="1.4"><title>LanguageTool API measured: 61.2% (v2)</title></circle>
+<circle cx="468.824" cy="208.24" r="5" fill="#58C4DC" stroke="#0d1117" stroke-width="1.4"><title>LanguageTool API measured: 67.2% (v3)</title></circle>
+<circle cx="901.765" cy="246.85" r="5" fill="#58C4DC" stroke="#0d1117" stroke-width="1.4"><title>LanguageTool API measured: 55.5% (v4)</title></circle>
+<circle cx="90" cy="268.3" r="5" fill="#3FB950" stroke="#0d1117" stroke-width="1.4"><title>TextGears API measured: 49.0% (v1)</title></circle>
+<circle cx="171.176" cy="193.72" r="5" fill="#3FB950" stroke="#0d1117" stroke-width="1.4"><title>TextGears API measured: 71.6% (v2)</title></circle>
+<circle cx="468.824" cy="199.33" r="5" fill="#3FB950" stroke="#0d1117" stroke-width="1.4"><title>TextGears API measured: 69.9% (v3)</title></circle>
+<circle cx="901.765" cy="137.29" r="5" fill="#3FB950" stroke="#0d1117" stroke-width="1.4"><title>TextGears API measured: 88.7% (v4)</title></circle>
+<circle cx="1010" cy="137.29" r="5" fill="#3FB950" stroke="#0d1117" stroke-width="1.4"><title>TextGears API measured: 88.7% (v4 retest)</title></circle>
+<circle cx="90" cy="156.1" r="5" fill="#4F8BFF" stroke="#0d1117" stroke-width="1.4"><title>DeepL Write measured: 83.0% (v1)</title></circle>
+<circle cx="171.176" cy="174.25" r="5" fill="#4F8BFF" stroke="#0d1117" stroke-width="1.4"><title>DeepL Write measured: 77.5% (v2)</title></circle>
+<circle cx="468.824" cy="176.89" r="5" fill="#4F8BFF" stroke="#0d1117" stroke-width="1.4"><title>DeepL Write measured: 76.7% (v3)</title></circle>
+<circle cx="901.765" cy="147.19" r="5" fill="#4F8BFF" stroke="#0d1117" stroke-width="1.4"><title>DeepL Write measured: 85.7% (v4)</title></circle>
+<circle cx="1010" cy="175.57" r="5" fill="#4F8BFF" stroke="#0d1117" stroke-width="1.4"><title>DeepL Write measured: 77.1% (v4 retest)</title></circle>
+<circle cx="1010" cy="112.87" r="5" fill="#E9DFA9" stroke="#0d1117" stroke-width="1.4"><title>Sapling Grammar Checker measured: 96.1% (v4 retest)</title></circle>
+<circle cx="468.824" cy="257.41" r="5" fill="#BC8CFF" stroke="#0d1117" stroke-width="1.4"><title>JSpell Free Web Checker measured: 52.3% (v3)</title></circle>
+<circle cx="901.765" cy="242.23" r="5" fill="#BC8CFF" stroke="#0d1117" stroke-width="1.4"><title>JSpell Free Web Checker measured: 56.9% (v4)</title></circle>
+<circle cx="1010" cy="242.23" r="5" fill="#BC8CFF" stroke="#0d1117" stroke-width="1.4"><title>JSpell Free Web Checker measured: 56.9% (v4 retest)</title></circle>
+<rect x="85" y="112.82" width="10" height="10" fill="#0d1117" stroke="#E9DFA9" stroke-width="1.8"><title>Sapling Grammar Checker fixed-anchor proxy: 94.6% (Nov 14, not a repeat-v1 measurement)</title></rect>
+<rect x="85" y="106.55" width="10" height="10" fill="#0d1117" stroke="#F778BA" stroke-width="1.8"><title>Grammarly Free Grammar Checker fixed-anchor proxy: 96.5% (Nov 14, not a repeat-v1 measurement)</title></rect>
+<line x1="1050" y1="94" x2="1080" y2="94" stroke="#c9d1d9" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1090" y="98" fill="#c9d1d9" font-size="10.5">linear endpoint estimate</text>
+<circle cx="1065" cy="116" r="5" fill="#8b949e" stroke="#0d1117" stroke-width="1.2"/>
+<text x="1090" y="120" fill="#c9d1d9" font-size="10.5">measured repeat / retest score</text>
+<rect x="1060" y="132" width="10" height="10" fill="#0d1117" stroke="#c9d1d9" stroke-width="1.5"/>
+<text x="1090" y="141" fill="#c9d1d9" font-size="10.5">fixed-anchor proxy</text>
+<text x="1050" y="178" fill="#f0f6fc" font-size="10.5" font-weight="700">Endpoint assumptions (all values are quality composites):</text>
+<text x="1050" y="202" fill="#8b949e" font-size="9.5" font-weight="400">BCorrect/TextGears: measured endpoints; DeepL: measured v1 and Dec 20.</text>
+<text x="1050" y="226" fill="#8b949e" font-size="9.5" font-weight="400">DeepL Dec 20 used sub-200-character chunks; earlier chunking unrecorded.</text>
+<text x="1050" y="250" fill="#8b949e" font-size="9.5" font-weight="400">JSpell: v4 free-web score held back to Nov 16 (constant-quality assumption); Dec 20 measured.</text>
+<text x="1050" y="274" fill="#8b949e" font-size="9.5" font-weight="400">LanguageTool: v2 web score held back; v4 API score held forward after Dec 20 timeout.</text>
+<text x="1050" y="298" fill="#8b949e" font-size="9.5" font-weight="400">Sapling: Nov 14 fixed-anchor score used as Nov 16 proxy; Dec 20 retest measured.</text>
+<text x="1050" y="322" fill="#8b949e" font-size="9.5" font-weight="400">Grammarly: Nov 14 fixed-anchor score held flat through Dec 20; no repeat retest.</text>
+<text x="1050" y="346" fill="#8b949e" font-size="9.5" font-weight="400">These dotted lines are rough endpoint estimates, not measured trend lines.</text>
+<line x1="1050" y1="400" x2="1072" y2="400" stroke="#F08060" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1080" y="404" fill="#F08060" font-size="9.2">BCorrect</text>
+<line x1="1050" y1="421" x2="1072" y2="421" stroke="#58C4DC" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1080" y="425" fill="#58C4DC" font-size="9.2">LanguageTool</text>
+<line x1="1050" y1="442" x2="1072" y2="442" stroke="#3FB950" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1080" y="446" fill="#3FB950" font-size="9.2">TextGears</text>
+<line x1="1050" y1="463" x2="1072" y2="463" stroke="#4F8BFF" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1080" y="467" fill="#4F8BFF" font-size="9.2">DeepL</text>
+<line x1="1255" y1="400" x2="1277" y2="400" stroke="#E9DFA9" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1285" y="404" fill="#E9DFA9" font-size="9.2">Sapling</text>
+<line x1="1255" y1="421" x2="1277" y2="421" stroke="#BC8CFF" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1285" y="425" fill="#BC8CFF" font-size="9.2">JSpell</text>
+<line x1="1255" y1="442" x2="1277" y2="442" stroke="#F778BA" stroke-width="2" stroke-dasharray="4 4"/>
+<text x="1285" y="446" fill="#F778BA" font-size="9.2">Grammarly</text>
+</svg>

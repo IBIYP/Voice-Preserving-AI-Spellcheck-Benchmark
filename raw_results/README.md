@@ -54,9 +54,32 @@ not controlled evidence of provider improvement.
 - [`h_suite_weekly_history.json`](h_suite_weekly_history.json) is the
   week-indexed summary across repeat batches. It must not be merged into the
   v0.4 public anchor leaderboard or the v0.5 draft results.
+- The weekly trend chart adds clearly marked JSpell Free Web Checker
+  projections for the missing `v1` and `v2` slots, using its measured `v4`
+  values as a constant-quality estimate. These projected points are not added
+  to the history JSON or to measured batch averages.
 - Providers not retested for a week may appear separately as reference-only
   carry-forwards from the latest saved v0.4 score. They are not scores on that
   week's fresh passages.
 
 See the [weekly comparison policy](../documentation/progress-tracking.md) and
 [JSpell RapidAPI setup notes](../Docs/providers/JSPELL_RAPIDAPI_SETUP.md).
+
+## Same-input v4 retest
+
+The Dec 20, 2026 retest reuses the frozen `h-suite-repeat-v4` passages to
+compare current BCorrect API, TextGears API, and DeepL Write outputs with their
+earlier outputs on identical inputs. JSpell's and LanguageTool's free web
+checkers and Sapling's free checker were also collected manually for all ten
+passages. LanguageTool's web route is separate from the v4 API route. The
+DeepL retest was collected in sub-200-character chunks and reassembled by
+passage; chunk boundaries and individual chunk responses were not retained.
+Earlier DeepL batches do not record whether they were chunked. The JSpell
+Cloud API control is separate and remains blocked. Sapling and LanguageTool
+locales were not independently confirmed. These results form a same-input
+retest table in the root README; they are not a new weekly batch.
+
+- [`h_suite_repeat_v4_retest_2026-12-19_runs.json`](h_suite_repeat_v4_retest_2026-12-19_runs.json)
+  stores the submitted inputs, exact provider outputs, and collection details.
+- [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](h_suite_repeat_v4_retest_2026-12-19_scores.json)
+  stores the rescored passage breakdown and provider summary.

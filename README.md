@@ -9,6 +9,7 @@ Anyone can run the scripts locally, poke at the numbers, and check our work.
 
 - [How we score](#how-we-score)
 - [Results over time & snapshot](#results)
+- [Tools in this benchmark](tools-we-test.md)
 - [Want to help? (Volunteer guide)](CONTRIBUTING.md)
 - [Our intent](#our-intent)
 - [Next version (v0.5 draft)](#next-version-v05-draft)
@@ -33,7 +34,7 @@ rather than treating any single run as a permanent ranking.
 
 ![Quality composite over time](assets/hybrid_score_comparison.svg)
 
-*`v0.4` H-suite fixed anchor (`2026-11-14`, left) separated from measured fresh repeat runs (`repeat-v1` to `repeat-v4`, right); no scores are carried forward across unmeasured batches.*
+*`v0.4` H-suite fixed anchor (`2026-11-14`, left) separated from fresh repeat runs (`repeat-v1` to `repeat-v4`, right), followed by the same-input v4 retest. JSpell's missing v1/v2 web-checker values are shown as explicit projections; other unmeasured values remain blank.*
 
 <details>
 <summary>See per-pillar trends over time (Spelling, Grammar, Voice, Unapproved Edits)</summary>
@@ -58,6 +59,80 @@ rather than treating any single run as a permanent ranking.
 | `h-suite-repeat-v4` | 2026-12-16 | 59.7% | 88.7% | 85.7% | 55.5% (API) | 56.9% (web) / API 403 |
 
 *Notes: Each batch uses 10 brand-new passages (47-49 spelling + 9-12 grammar targets; 56-61 correction sites), so cross-batch moves are descriptive snapshots, not a controlled week-to-week test. TextGears used its `/spelling` endpoint on `v1` and switched to `/correct` (spelling + grammar) starting on `v2`; DeepL Write's `v2`/`v3` web runs defaulted to UK English (`harbour`, `crowd were`; `organised`, `smoulder`), and its `v4` web run also returned UK English (`colour`, `carburettors`, `tyres`, `mould`). LanguageTool web auto-detected Canadian English (`en-CA`) on the `v3` passages, and `v4` used the free public `LanguageTool API` (`6.9-SNAPSHOT`, `en-US`, one-shot first suggestion). JSpell's free web checker is spelling-only and was run under a one-shot policy (first suggested replacement per flagged word) on `v3` and `v4`; its Cloud API remains blocked (HTTP 403).*
+
+#### Same-input retest (`h-suite-repeat-v4`)
+
+The v4 passages were submitted again on 2026-12-20 UTC to check the current
+BCorrect API on identical inputs. This is a same-input retest, separate from
+the fresh-batch trend above. The API did not report a product version.
+
+| Run | BCorrect | TextGears | DeepL Write | LanguageTool free web checker | JSpell free web checker | Sapling web checker |
+| :--- | :---: | :---: | :---: | :---: | :---: | :---: |
+| Original v4 (2026-12-16) | 59.7% | 88.7% | 85.7% | not retested | 56.9% measured | not retested |
+| Retest (2026-12-20 UTC) | **67.3%** | 88.7% | 77.1% | 46.0% measured | 56.9% measured | 96.1% measured |
+
+The retest BCorrect score is 7.6 percentage points above the original v4
+result on these passages. This is a new observation, not evidence that the
+engine update caused the change; the API version was unreported. JSpell's free
+web checker was manually run on all ten of the same passages under the same
+one-shot suggestion policy. Its retest score was also 56.9%; this is a repeat
+measurement on this one batch, not a guarantee of stable performance on other
+passages. The JSpell Cloud API is a separate route and remains blocked. As a
+separate descriptive projection, its v4 score of 56.9% is carried backward to
+the missing v1 and v2 web-checker slots under the assumption that its quality
+stayed constant. Those two values are projections, not measurements; the v3
+(52.3%) and v4 (56.9%) values remain measured results.
+The weekly trend charts show the two JSpell estimates with hollow `P` markers
+and a separate dotted segment. Both use the measured v4 score as an explicit
+constant-quality assumption and are excluded from batch and core averages.
+Other dotted lines in the charts mark batch or core averages. Sapling's free web checker scored 96.1% on the
+same ten passages (91.5% spelling, 100.0% grammar, 99.4% voice). The output was
+submitted manually; the site locale was not independently confirmed, and no
+product version was reported.
+LanguageTool's free web checker scored 46.0% on these passages (53.2% spelling,
+0.0% grammar, 90.7% voice). This was a manual web run, separate from the
+LanguageTool API route used for repeat-v4; the selected locale was not
+independently confirmed. The output includes the UK spelling “mould”. Its
+result should not be read as a direct retest of the v4 API score.
+DeepL Write scored 77.1% (85.1% spelling, 66.7% grammar, 76.0% voice); its
+submitted output used UK English forms. The exact locale selection and product
+version were not reported. The free web checker was used in chunks because of
+its 200-character input limit; the returned text was reassembled by passage
+before scoring. All ten full passage outputs are present in the saved file,
+but the chunk boundaries and individual chunk responses were not recorded.
+This means DeepL did not process each whole passage in one context, so its
+result is an exploratory same-input retest and is less directly comparable to
+tools that processed a full passage at once. Earlier DeepL batches do not
+record whether they were chunked, so their input handling cannot be confirmed
+as equivalent.
+
+#### Exploratory estimate from Nov 16 to Dec 20
+
+The chart below connects endpoint assumptions with dotted lines to give a
+rough view of how the tools may have changed. Only the solid circles are
+measured repeat or retest scores; hollow squares are fixed-anchor proxies.
+This is a visual estimate, not a measured week-by-week history, and its
+projected values are excluded from measured batch and average calculations.
+BCorrect, TextGears, and DeepL use their measured v1 and Dec 20 retest scores.
+JSpell carries its v4 web score back to Nov 16 under a constant-quality
+assumption. The LanguageTool line carries its v2 web score back to Nov 16 and
+its v4 API score forward to Dec 20 after the API timed out; the Dec 20 manual
+web-checker result is reported separately in the same-input table because it
+is a different route. Sapling
+uses its Nov 14 fixed-anchor score as a Nov 16 proxy and its Dec 20 retest;
+Grammarly carries its Nov 14 fixed-anchor score flat to Dec 20 because it was
+not retested. The LanguageTool route changed from web to API between those
+observations.
+
+![Rough linear endpoint estimates for all tools from Nov 16 to Dec 20](assets/h_suite_all_tools_linear_estimate.svg)
+
+![Quality composites for the original repeat-v4 run and same-input retest](assets/h_suite_v4_retest_quality.svg)
+
+![Spelling, grammar, and voice scores from the same-input retest](assets/h_suite_v4_retest_pillars.svg)
+
+![Unapproved edit rate at annotated correction sites in the same-input retest](assets/h_suite_v4_retest_unapproved.svg)
+
+Raw retest outputs and scores: [`h_suite_repeat_v4_retest_2026-12-19_runs.json`](raw_results/h_suite_repeat_v4_retest_2026-12-19_runs.json) and [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](raw_results/h_suite_repeat_v4_retest_2026-12-19_scores.json). The API collection began at `2026-12-20T03:30:46Z`; manual web captures followed in the same session.
 
 **All engines are tested at their free tier only** - free API plans and free web demos, exactly as a regular user would get them. We do not test paid tiers (e.g. Grammarly Pro, DeepL Pro), and results say nothing about what those versions would score. Passage length is also capped by the shortest free-tier limit (BCorrect's free API), which is why batches stay at 10 short passages.
 
