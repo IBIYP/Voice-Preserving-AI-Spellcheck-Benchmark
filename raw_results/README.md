@@ -83,3 +83,6 @@ retest table in the root README; they are not a new weekly batch.
   stores the submitted inputs, exact provider outputs, and collection details.
 - [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](h_suite_repeat_v4_retest_2026-12-19_scores.json)
   stores the rescored passage breakdown and provider summary.
+
+For how these records are presented on the results page, see the
+[data integrity notes](../documentation/data-integrity.md).
