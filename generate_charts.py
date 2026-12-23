@@ -2232,10 +2232,10 @@ def build_all_tools_endpoint_estimate_chart(baseline_summary):
 
     for pct in (0, 25, 50, 75, 100):
         y = y_for(pct)
+        dash_attr = '' if pct == 0 else ' stroke-dasharray="3 3"'
         svg.append(
             f'<line x1="{plot_left}" y1="{y:g}" x2="{plot_right}" y2="{y:g}" '
-            f'stroke="#30363d" stroke-width="1"'
-            f'{"" if pct == 0 else " stroke-dasharray=\"3 3\""}/>'
+            f'stroke="#30363d" stroke-width="1"{dash_attr}/>'
         )
         svg.append(
             f'<text x="{plot_left - 12}" y="{y + 4:g}" fill="#8b949e" '
