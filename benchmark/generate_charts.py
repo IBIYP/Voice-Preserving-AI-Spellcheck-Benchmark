@@ -252,7 +252,8 @@ def _load_quality_history():
 
 def _start_svg(width, height, title, subtitle):
     return [
-        f'<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 {width} {height}" '
+        f'<svg xmlns="http://www.w3.org/2000/svg" width="{width}" height="{height}" '
+        f'viewBox="0 0 {width} {height}" '
         'style="background:#0d1117; font-family:-apple-system,BlinkMacSystemFont,'
         '\'Segoe UI\',Helvetica,Arial,sans-serif;">',
         f'<rect x="1" y="1" width="{width - 2}" height="{height - 2}" '

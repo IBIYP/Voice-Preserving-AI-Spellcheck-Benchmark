@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1060 492" style="background:#0d1117; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
+<svg xmlns="http://www.w3.org/2000/svg" width="1060" height="492" viewBox="0 0 1060 492" style="background:#0d1117; font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif;">
 <rect x="1" y="1" width="1058" height="490" fill="none" stroke="#30363d" stroke-width="1"/>
 <text x="530" y="32" fill="#f0f6fc" font-size="18" font-weight="700" text-anchor="middle">SAME-INPUT V4 RETEST: UNAPPROVED EDITS</text>
 <text x="530" y="54" fill="#8b949e" font-size="13" text-anchor="middle">Correction-site diagnostic only | lower is better; not a semantic or hallucination rate</text>

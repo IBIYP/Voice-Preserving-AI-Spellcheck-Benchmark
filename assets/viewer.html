@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Voice-Preserving Spellcheck Benchmark - Chart Viewer</title>
+<style>
+  :root { color-scheme: dark; }
+  * { box-sizing: border-box; }
+  html, body { height: 100%; margin: 0; }
+  body {
+    background: #0d1117;
+    color: #c9d1d9;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Helvetica, Arial, sans-serif;
+    display: flex;
+    flex-direction: column;
+    overflow: hidden;
+  }
+  header {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-wrap: wrap;
+    padding: 10px 16px;
+    border-bottom: 1px solid #30363d;
+    background: #161b22;
+  }
+  header h1 {
+    font-size: 13px;
+    font-weight: 600;
+    margin: 0 auto 0 0;
+    color: #f0f6fc;
+    white-space: nowrap;
+  }
+  select, button, a.button {
+    background: #0d1117;
+    color: #c9d1d9;
+    border: 1px solid #30363d;
+    border-radius: 0;
+    padding: 6px 10px;
+    font: inherit;
+    font-size: 12px;
+    line-height: 1.2;
+    cursor: pointer;
+    text-decoration: none;
+  }
+  select { max-width: 340px; }
+  button:hover, select:hover, a.button:hover { border-color: #8b949e; }
+  #stage {
+    position: relative;
+    flex: 1;
+    overflow: hidden;
+    cursor: grab;
+    touch-action: none;
+    background: #0d1117;
+  }
+  #stage.dragging { cursor: grabbing; }
+  #chart {
+    position: absolute;
+    left: 0;
+    top: 0;
+    transform-origin: 0 0;
+    user-select: none;
+    -webkit-user-drag: none;
+    background: #0d1117;
+    max-width: none;
+  }
+  footer {
+    display: flex;
+    justify-content: space-between;
+    gap: 12px;
+    flex-wrap: wrap;
+    padding: 8px 16px;
+    border-top: 1px solid #30363d;
+    color: #8b949e;
+    font-size: 12px;
+  }
+  footer a { color: #8b949e; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Voice-Preserving Spellcheck Benchmark</h1>
+  <select id="picker" aria-label="Choose a chart"></select>
+  <button id="zoom-out" type="button" title="Zoom out">-</button>
+  <button id="zoom-in" type="button" title="Zoom in">+</button>
+  <button id="reset" type="button" title="Fit chart to window">Reset</button>
+  <a class="button" id="svg-link" href="#" target="_blank" rel="noopener">Open SVG</a>
+</header>
+<div id="stage">
+  <img id="chart" alt="" draggable="false">
+</div>
+<footer>
+  <span>Mouse wheel zooms, drag pans, double-click fits the chart. Keyboard: +, -, 0.</span>
+  <a href="https://github.com/IBIYP/Voice-Preserving-AI-Spellcheck-Benchmar/blob/main/README.md">Back to the benchmark results</a>
+</footer>
+<script>
+const CHARTS = [
+  ["hybrid_score_comparison.svg", "Quality composite over time"],
+  ["h_suite_weekly_history.svg", "Weekly quality composite"],
+  ["h_suite_history_spelling.svg", "Pillar 1: Spelling accuracy over time"],
+  ["h_suite_history_grammar.svg", "Pillar 2: Grammar accuracy over time"],
+  ["h_suite_history_voice.svg", "Pillar 3: Voice preservation over time"],
+  ["correction_site_diagnostic.svg", "Unapproved edit rate over time"],
+  ["h_suite_v4_retest_quality.svg", "Same-input retest: quality composite"],
+  ["h_suite_v4_retest_pillars.svg", "Same-input retest: quality pillars"],
+  ["h_suite_v4_retest_unapproved.svg", "Same-input retest: unapproved edits"],
+  ["h_suite_all_tools_linear_estimate.svg", "Rough trend estimate (Nov 16 to Dec 20)"],
+  ["pillars_breakdown.svg", "v0.4 H-suite baseline pillars"],
+  ["pillars_profile.svg", "Engine breakdown profile"],
+  ["quality_history.svg", "H-suite historical accuracy"],
+  ["latency_comparison.svg", "Latency comparison"]
+];
+
+const params = new URLSearchParams(location.search);
+const requested = params.get("chart");
+const initial = CHARTS.some(([file]) => file === requested) ? requested : CHARTS[0][0];
+
+const stage = document.getElementById("stage");
+const chart = document.getElementById("chart");
+const picker = document.getElementById("picker");
+const svgLink = document.getElementById("svg-link");
+
+let scale = 1;
+let tx = 0;
+let ty = 0;
+let naturalWidth = 1220;
+let naturalHeight = 543;
+let dragging = false;
+let startX = 0;
+let startY = 0;
+let startTx = 0;
+let startTy = 0;
+
+for (const [file, label] of CHARTS) {
+  const option = document.createElement("option");
+  option.value = file;
+  option.textContent = label;
+  picker.appendChild(option);
+}
+picker.value = initial;
+
+function render() {
+  chart.style.transform = "translate(" + tx + "px, " + ty + "px) scale(" + scale + ")";
+}
+
+function fit() {
+  const padding = 24;
+  const sw = stage.clientWidth - padding * 2;
+  const sh = stage.clientHeight - padding * 2;
+  if (sw <= 0 || sh <= 0) {
+    return;
+  }
+  scale = Math.max(0.05, Math.min(sw / naturalWidth, sh / naturalHeight));
+  tx = (stage.clientWidth - naturalWidth * scale) / 2;
+  ty = (stage.clientHeight - naturalHeight * scale) / 2;
+  render();
+}
+
+function zoomAt(factor, cx, cy) {
+  const next = Math.min(20, Math.max(0.1, scale * factor));
+  if (next === scale) {
+    return;
+  }
+  const imgX = (cx - tx) / scale;
+  const imgY = (cy - ty) / scale;
+  scale = next;
+  tx = cx - imgX * scale;
+  ty = cy - imgY * scale;
+  render();
+}
+
+function load(file) {
+  chart.src = file;
+  svgLink.href = file;
+  const label = (CHARTS.find(([name]) => name === file) || [file, file])[1];
+  chart.alt = label;
+  document.title = label + " - Voice-Preserving Spellcheck Benchmark";
+  const url = new URL(location.href);
+  url.searchParams.set("chart", file);
+  history.replaceState(null, "", url);
+}
+
+chart.addEventListener("load", () => {
+  naturalWidth = chart.naturalWidth || 1220;
+  naturalHeight = chart.naturalHeight || 543;
+  fit();
+});
+
+chart.addEventListener("error", () => {
+  naturalWidth = 1220;
+  naturalHeight = 160;
+  fit();
+});
+
+picker.addEventListener("change", () => {
+  load(picker.value);
+});
+
+stage.addEventListener("wheel", (event) => {
+  event.preventDefault();
+  const rect = stage.getBoundingClientRect();
+  zoomAt(
+    Math.exp(-event.deltaY * 0.0015),
+    event.clientX - rect.left,
+    event.clientY - rect.top
+  );
+}, { passive: false });
+
+stage.addEventListener("pointerdown", (event) => {
+  if (event.button !== 0) {
+    return;
+  }
+  dragging = true;
+  startX = event.clientX;
+  startY = event.clientY;
+  startTx = tx;
+  startTy = ty;
+  stage.classList.add("dragging");
+  stage.setPointerCapture(event.pointerId);
+});
+
+stage.addEventListener("pointermove", (event) => {
+  if (!dragging) {
+    return;
+  }
+  tx = startTx + (event.clientX - startX);
+  ty = startTy + (event.clientY - startY);
+  render();
+});
+
+function endDrag(event) {
+  dragging = false;
+  stage.classList.remove("dragging");
+  if (stage.hasPointerCapture(event.pointerId)) {
+    stage.releasePointerCapture(event.pointerId);
+  }
+}
+
+stage.addEventListener("pointerup", endDrag);
+stage.addEventListener("pointercancel", endDrag);
+stage.addEventListener("dblclick", fit);
+
+document.getElementById("zoom-in").addEventListener("click", () => {
+  zoomAt(1.25, stage.clientWidth / 2, stage.clientHeight / 2);
+});
+
+document.getElementById("zoom-out").addEventListener("click", () => {
+  zoomAt(0.8, stage.clientWidth / 2, stage.clientHeight / 2);
+});
+
+document.getElementById("reset").addEventListener("click", fit);
+
+window.addEventListener("keydown", (event) => {
+  if (event.key === "+" || event.key === "=") {
+    zoomAt(1.25, stage.clientWidth / 2, stage.clientHeight / 2);
+  } else if (event.key === "-") {
+    zoomAt(0.8, stage.clientWidth / 2, stage.clientHeight / 2);
+  } else if (event.key === "0") {
+    fit();
+  }
+});
+
+window.addEventListener("resize", fit);
+
+load(initial);
+</script>
+</body>
+</html>

@@ -34,20 +34,23 @@ Writing tools change all the time, and scores can swing noticeably from one set
 of passages to the next. Because of that, we lead with **results over time**
 rather than treating any single run as a permanent ranking.
 
-![Quality composite over time](assets/hybrid_score_comparison.svg)
+Click any chart to open it in the zoomable viewer (mouse wheel zooms, drag pans,
+double-click fits).
+
+[![Quality composite over time](assets/hybrid_score_comparison.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=hybrid_score_comparison.svg)
 
 *`v0.4` H-suite fixed anchor (`2026-11-14`, left) next to the fresh repeat runs (`repeat-v1` to `repeat-v4`, right) and the same-input v4 retest. Solid markers are measured scores, hollow `P` markers are explicit projections, and blank space means we did not measure that slot.*
 
 <details>
 <summary>See per-pillar trends over time (Spelling, Grammar, Voice, Unapproved Edits)</summary>
 
-![Pillar 1: Spelling accuracy over time](assets/h_suite_history_spelling.svg)
+[![Pillar 1: Spelling accuracy over time](assets/h_suite_history_spelling.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_history_spelling.svg)
 
-![Pillar 2: Grammar accuracy over time](assets/h_suite_history_grammar.svg)
+[![Pillar 2: Grammar accuracy over time](assets/h_suite_history_grammar.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_history_grammar.svg)
 
-![Pillar 3: Voice preservation over time](assets/h_suite_history_voice.svg)
+[![Pillar 3: Voice preservation over time](assets/h_suite_history_voice.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_history_voice.svg)
 
-![Unapproved edit rate over time (lower is better)](assets/correction_site_diagnostic.svg)
+[![Unapproved edit rate over time (lower is better)](assets/correction_site_diagnostic.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=correction_site_diagnostic.svg)
 
 </details>
 
@@ -94,11 +97,11 @@ The full caveats for every tool - route changes, unreported versions, UK
 spellings, and the JSpell and Sapling projections - are in the
 [data integrity notes](benchmark/documentation/data-integrity.md).
 
-![Quality composites for the original repeat-v4 run and same-input retest](assets/h_suite_v4_retest_quality.svg)
+[![Quality composites for the original repeat-v4 run and same-input retest](assets/h_suite_v4_retest_quality.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_v4_retest_quality.svg)
 
-![Spelling, grammar, and voice scores from the same-input retest](assets/h_suite_v4_retest_pillars.svg)
+[![Spelling, grammar, and voice scores from the same-input retest](assets/h_suite_v4_retest_pillars.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_v4_retest_pillars.svg)
 
-![Unapproved edit rate at annotated correction sites in the same-input retest](assets/h_suite_v4_retest_unapproved.svg)
+[![Unapproved edit rate at annotated correction sites in the same-input retest](assets/h_suite_v4_retest_unapproved.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_v4_retest_unapproved.svg)
 
 Raw retest outputs and scores: [`h_suite_repeat_v4_retest_2026-12-19_runs.json`](benchmark/raw_results/h_suite_repeat_v4_retest_2026-12-19_runs.json) and [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](benchmark/raw_results/h_suite_repeat_v4_retest_2026-12-19_scores.json). API collection began at `2026-12-20T03:30:46Z`; manual web captures followed in the same session.
 
@@ -111,7 +114,7 @@ are excluded from batch and core averages. It is a visual estimate, not a
 measured week-by-week history. Each assumption behind it is listed in the
 [data integrity notes](benchmark/documentation/data-integrity.md).
 
-![Rough linear endpoint estimates for all tools from Nov 16 to Dec 20](assets/h_suite_all_tools_linear_estimate.svg)
+[![Rough linear endpoint estimates for all tools from Nov 16 to Dec 20](assets/h_suite_all_tools_linear_estimate.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=h_suite_all_tools_linear_estimate.svg)
 
 **All engines are tested at their free tier only** - free API plans and free web demos, exactly as a regular user would get them. We do not test paid tiers (e.g. Grammarly Pro, DeepL Pro), and results say nothing about what those versions would score. Passage length is also capped by the shortest free-tier limit (BCorrect's free API), which is why batches stay at 10 short passages.
 
@@ -129,7 +132,7 @@ measured week-by-week history. Each assumption behind it is listed in the
 | **LanguageTool** | 75.5% | 50.0% | 84.1% | 16 / 61 (26.2%) | **69.7%** | ~652.8 ms |
 | **JSpell** | 71.4% | 33.3% | 84.9% | 18 / 61 (29.5%) | **62.9%** | n/a |
 
-![Pillars breakdown snapshot with 95% confidence intervals](assets/pillars_breakdown.svg)
+[![Pillars breakdown snapshot with 95% confidence intervals](assets/pillars_breakdown.svg)](https://ibiyp.github.io/Voice-Preserving-AI-Spellcheck-Benchmar/viewer.html?chart=pillars_breakdown.svg)
 
 ### Run the benchmark
 
