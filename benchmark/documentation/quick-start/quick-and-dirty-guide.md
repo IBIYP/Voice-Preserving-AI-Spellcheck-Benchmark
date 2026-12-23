@@ -32,17 +32,17 @@ local; do not paste them into chat or commit them. From the repository root,
 run:
 
 ```bash
-python run_h_suite_repeat.py
+python benchmark/run_h_suite_repeat.py
 ```
 
 The run makes ten requests each to BCorrect and TextGears, plus twenty JSpell
 requests for the old-suite control and new repeat set. It stores raw responses
-in `raw_results/h_suite_repeat_v1_runs.json` and scores in
-`raw_results/h_suite_repeat_v1_scores.json`. If interrupted, continue without
+in `benchmark/raw_results/h_suite_repeat_v1_runs.json` and scores in
+`benchmark/raw_results/h_suite_repeat_v1_scores.json`. If interrupted, continue without
 repeating completed requests:
 
 ```bash
-python run_h_suite_repeat.py --resume
+python benchmark/run_h_suite_repeat.py --resume
 ```
 
 If JSpell Cloud API denies access, do not try to bypass the block. You can
@@ -50,11 +50,11 @@ finish the BCorrect and TextGears comparison without JSpell and clearly mark
 the same-route control as blocked:
 
 ```bash
-python run_h_suite_repeat.py --resume --skip-jspell
+python benchmark/run_h_suite_repeat.py --resume --skip-jspell
 ```
 
 After JSpell access is restored, retry the control requests with
-`python run_h_suite_repeat.py --resume --retry-jspell`.
+`python benchmark/run_h_suite_repeat.py --resume --retry-jspell`.
 
 For JSpell's request body, key handling, and HTTP 403 handling, see
 [`run_h_suite_repeat.py`](../../run_h_suite_repeat.py) and
@@ -86,16 +86,16 @@ availability, plan limits, and terms can change; check them before running.
 4. From the repository root, optionally collect the ten JSpell API outputs:
 
    ```bash
-   python run_jspell_control.py
+   python benchmark/run_jspell_control.py
    ```
 
    This makes ten API requests and saves to
-   `raw_results/jspell_control_outputs.json`. It does **not** feed into the
+   `benchmark/raw_results/jspell_control_outputs.json`. It does **not** feed into the
    scorecard automatically.
 5. Run the original scorecard:
 
    ```bash
-   python benchmark_4pillars_hybrid.py
+   python benchmark/benchmark_4pillars_hybrid.py
    ```
 
    This checks the included cached results; it makes no API calls and does not
@@ -111,7 +111,7 @@ availability, plan limits, and terms can change; check them before running.
    the first suggestion for each issue once; this is a consistency rule, not
    a claim that its first suggestion is always right.
 2. In a separate copy or branch, update the saved JSON outputs locally. The
-   main cache, `raw_results/unseen_10_domains_live_run.json`, is organised by
+   main cache, `benchmark/raw_results/unseen_10_domains_live_run.json`, is organised by
    passage ID. In VS Code, find an ID such as `H-01`, then its engine name, and
    replace only that engine's `text` with the full corrected passage. Use
    `TextGears API` or `BCorrect (FMM)` for your Phase 1 results, and `DeepL
@@ -134,9 +134,9 @@ availability, plan limits, and terms can change; check them before running.
    ```
 
    The other saved outputs are separate files: in
-   `raw_results/jspell_web_checker_outputs.json`, replace
+   `benchmark/raw_results/jspell_web_checker_outputs.json`, replace
    `four_pillar[H-ID].text` for JSpell's free web checker. In
-   `raw_results/grammarly_web_checker_outputs.json`, replace
+   `benchmark/raw_results/grammarly_web_checker_outputs.json`, replace
    `four_pillar[H-ID].text` for Grammarly; update its collection date and keep
    the required `web_demo` and complete-H-suite metadata.
 
@@ -147,10 +147,10 @@ availability, plan limits, and terms can change; check them before running.
 3. Rerun the scorecard:
 
    ```bash
-   python benchmark_4pillars_hybrid.py
+   python benchmark/benchmark_4pillars_hybrid.py
    ```
 
-The scorecard writes `raw_results/blind_4pillars_eval_run_v4.json`. Record the
+The scorecard writes `benchmark/raw_results/blind_4pillars_eval_run_v4.json`. Record the
 collection date, service, plan, language setting and version (if shown).
 If you refresh only some services, the results have different collection
 dates; note that when comparing them. Check provider terms before sharing

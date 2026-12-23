@@ -96,7 +96,7 @@ We respect software creators. If any company or developer does not want their
 tool included in future benchmark runs, they can ask to be removed:
 
 - Open a request using the
-  [Provider opt-out issue template](../.github/ISSUE_TEMPLATE/benchmark-opt-out.yml)
+  [Provider opt-out issue template](../../.github/ISSUE_TEMPLATE/benchmark-opt-out.yml)
   or reach out through the repository.
 - Once verified, we will exclude that tool from all future evaluation rounds.
 

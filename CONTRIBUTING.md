@@ -31,7 +31,7 @@ fixed the typos without ruining how the writer sounds.
 If you edit code or test data, run the unit tests before opening a PR:
 
 ```bash
-python -m unittest discover -s tests
+python -m unittest discover -s benchmark/tests -t benchmark
 ```
 
 Not sure where to start? Just open an issue and say hi, and we're happy to point

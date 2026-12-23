@@ -7,14 +7,15 @@ from datetime import date
 from pathlib import Path
 
 
-ROOT = Path(__file__).parent
+ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 RESULTS_PATH = ROOT / "raw_results" / "blind_4pillars_eval_run_v4.json"
 PAIRED_RESULTS_PATH = ROOT / "raw_results" / "h_suite_locale_eval_v1.json"
 QUALITY_HISTORY_PATH = ROOT / "raw_results" / "quality_history.json"
 WEEKLY_HISTORY_PATH = ROOT / "raw_results" / "h_suite_weekly_history.json"
 V4_REPEAT_SCORE_PATH = ROOT / "raw_results" / "h_suite_repeat_v4_scores.json"
 V4_RETEST_SCORE_PATH = ROOT / "raw_results" / "h_suite_repeat_v4_retest_2026-12-19_scores.json"
-ASSETS = ROOT / "assets"
+ASSETS = REPO_ROOT / "assets"
 
 CURRENT_ENGINE_COLORS = {
     "BCorrect (FMM)": "#F08060",

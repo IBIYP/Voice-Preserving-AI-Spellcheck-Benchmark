@@ -25,6 +25,8 @@ from text_matching import aggregate_writer_voice
 
 
 ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
+ENV_PATH = REPO_ROOT / ".env"
 MANIFEST_PATH = ROOT / "benchmark_data" / "h_suite_repeat_v1.json"
 RUNS_PATH = ROOT / "raw_results" / "h_suite_repeat_v1_runs.json"
 SCORE_PATH = ROOT / "raw_results" / "h_suite_repeat_v1_scores.json"
@@ -72,7 +74,7 @@ def _sha256_text(value):
 
 def _dotenv_values():
     values = {}
-    env_path = ROOT / ".env"
+    env_path = ENV_PATH
     if not env_path.exists():
         return values
     for line in env_path.read_text(encoding="utf-8").splitlines():

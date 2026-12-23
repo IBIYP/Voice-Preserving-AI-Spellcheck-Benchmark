@@ -6,6 +6,7 @@ import hashlib
 import math
 import os
 import sys
+from pathlib import Path
 
 from correction_site_diagnostic import (
     score_correction_sites,
@@ -30,6 +31,8 @@ from collection_provenance import (
 )
 
 TARGET_SCORING_REVISION = "aligned-correction-sites-v1"
+ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
 
 
 def _stable_digest(value):
@@ -85,7 +88,7 @@ def _recorded_latency(engine_runs, engine, passage_ids):
 
 
 def _load_outputs():
-    runs_path = os.path.join("Docs", "Notes", "blind_v3_live_runs_full.json")
+    runs_path = REPO_ROOT / "Docs" / "Notes" / "blind_v3_live_runs_full.json"
     if not os.path.exists(runs_path):
         raise FileNotFoundError(f"Missing cached Blind Suite outputs at {runs_path}")
     with open(runs_path, "r", encoding="utf-8") as file:
@@ -93,9 +96,7 @@ def _load_outputs():
     if not isinstance(live_runs, dict):
         raise ValueError("Blind Suite results must be an object keyed by passage ID")
 
-    sapling_path = os.path.join(
-        "archive", "v0.3", "blind_v3_sapling_outputs.json"
-    )
+    sapling_path = ROOT / "archive" / "v0.3" / "blind_v3_sapling_outputs.json"
     with open(sapling_path, "r", encoding="utf-8") as file:
         sapling_runs = json.load(file)["passages"]
     for passage_id, output in sapling_runs.items():
@@ -103,9 +104,7 @@ def _load_outputs():
             raise ValueError(f"Sapling result references unknown passage {passage_id}")
         live_runs[passage_id]["Sapling Grammar Checker"] = {"text": output["text"]}
 
-    jspell_path = os.path.join(
-        "archive", "v0.3", "jspell_web_checker_outputs.json"
-    )
+    jspell_path = ROOT / "archive" / "v0.3" / "jspell_web_checker_outputs.json"
     with open(jspell_path, "r", encoding="utf-8") as file:
         jspell_runs = json.load(file).get("blind_v3")
     if not isinstance(jspell_runs, dict):
@@ -122,8 +121,10 @@ def _load_outputs():
     return live_runs
 
 
-def run_evaluation(export_path="raw_results/blind_v4_official_scoreboard.json"):
+def run_evaluation(export_path=None):
     """Score all saved outputs under the shared v4 rules."""
+    if export_path is None:
+        export_path = ROOT / "raw_results" / "blind_v4_official_scoreboard.json"
     live_runs = _load_outputs()
     passage_ids = list(GROUND_TRUTH)
     dataset_digest = _stable_digest(

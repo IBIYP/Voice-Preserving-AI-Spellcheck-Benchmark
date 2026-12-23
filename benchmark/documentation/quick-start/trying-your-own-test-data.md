@@ -19,9 +19,9 @@ For a **local-only experiment**:
    `UNSEEN_BENCHMARK_UNITS`. Set `input` and exact `spelling_targets`; add only
    the grammar, voice, dialect, and over-edit annotations you can justify.
 3. Collect new output for every engine and update the matching caches:
-   `raw_results/unseen_10_domains_live_run.json`,
-   `raw_results/jspell_web_checker_outputs.json`, and
-   `raw_results/grammarly_web_checker_outputs.json`. The scorecard requires
+   `benchmark/raw_results/unseen_10_domains_live_run.json`,
+   `benchmark/raw_results/jspell_web_checker_outputs.json`, and
+   `benchmark/raw_results/grammarly_web_checker_outputs.json`. The scorecard requires
    complete passage and engine coverage; existing tests expect the original
    H-suite.
 4. Keep the result local and label it a custom experiment, not an official

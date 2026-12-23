@@ -15,7 +15,7 @@ credentials.
 Run the focused tests:
 
 ```bash
-python -m unittest discover -s tests -p test_benchmark_v05.py -v
+python -m unittest discover -s benchmark/tests -t benchmark -p test_benchmark_v05.py -v
 ```
 
 The tests cover manifest completeness, exact control classification, equal
@@ -25,11 +25,12 @@ locale rejection, and the requirement that control freeze precede collection.
 ## Score a future run
 
 After review, freeze the protocol by updating its status and version identifier.
-Collect a complete cache at `raw_results/v0.5_anchor_runs.json` using the schema
-described in [`../raw_results/README.md`](../raw_results/README.md). Then run:
+Collect a complete cache at `benchmark/raw_results/v0.5_anchor_runs.json` using
+the schema described in [`../raw_results/README.md`](../raw_results/README.md).
+Then run:
 
 ```bash
-python benchmark_v05.py
+python benchmark/benchmark_v05.py
 ```
 
 The evaluator requires the cache's protocol digest to match the frozen

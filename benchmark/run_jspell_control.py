@@ -17,6 +17,8 @@ from benchmark_4pillars_hybrid import UNSEEN_BENCHMARK_UNITS
 
 
 ROOT = Path(__file__).resolve().parent
+REPO_ROOT = ROOT.parent
+ENV_PATH = REPO_ROOT / ".env"
 API_URL = "https://jspell-checker.p.rapidapi.com/check"
 API_HOST = "jspell-checker.p.rapidapi.com"
 API_KEY_NAME = "x-rapidapi-key"
@@ -41,7 +43,7 @@ def load_local_api_key():
         if key:
             return key
 
-    env_path = ROOT / ".env"
+    env_path = ENV_PATH
     if env_path.exists():
         dotenv = {}
         for line in env_path.read_text(encoding="utf-8").splitlines():

@@ -22,6 +22,7 @@ import sys
 import json
 import time
 from datetime import datetime, timezone
+from pathlib import Path
 
 from text_matching import (
     VOICE_SCORING_REVISION,
@@ -37,6 +38,8 @@ from collection_provenance import (
     COLLECTION_SOURCE_URLS,
     COLLECTION_VERSIONS,
 )
+
+ROOT = Path(__file__).resolve().parent
 
 # Definition of the 10 blind unseen domain evaluation units
 # Each unit has decoupled targets:
@@ -361,9 +364,7 @@ ENGINES = [
 ]
 
 TARGET_SCORING_REVISION = "aligned-correction-sites-v1"
-GRAMMARLY_RESULTS_PATH = os.path.join(
-    "raw_results", "grammarly_web_checker_outputs.json"
-)
+GRAMMARLY_RESULTS_PATH = ROOT / "raw_results" / "grammarly_web_checker_outputs.json"
 
 
 def _load_grammarly_runs(path=GRAMMARLY_RESULTS_PATH):
@@ -573,7 +574,7 @@ def run_comprehensive_benchmark():
     """
     Executes the 4-pillar benchmark evaluation across all engines and passages.
     """
-    raw_results_path = os.path.join("raw_results", "unseen_10_domains_live_run.json")
+    raw_results_path = ROOT / "raw_results" / "unseen_10_domains_live_run.json"
     if not os.path.exists(raw_results_path):
         raise FileNotFoundError(f"Missing raw results at {raw_results_path}")
 
@@ -582,7 +583,7 @@ def run_comprehensive_benchmark():
     if not isinstance(raw_runs, dict):
         raise ValueError("H-suite raw results must be an object keyed by passage ID")
 
-    jspell_path = os.path.join("raw_results", "jspell_web_checker_outputs.json")
+    jspell_path = ROOT / "raw_results" / "jspell_web_checker_outputs.json"
     if not os.path.exists(jspell_path):
         raise FileNotFoundError(f"Missing JSpell web-checker results at {jspell_path}")
     with open(jspell_path, "r", encoding="utf-8") as f:
@@ -819,10 +820,13 @@ def run_comprehensive_benchmark():
         "passages": per_passage_breakdown
     }
 
-    out_json_path = os.path.join("raw_results", "blind_4pillars_eval_run_v4.json")
+    out_json_path = ROOT / "raw_results" / "blind_4pillars_eval_run_v4.json"
     with open(out_json_path, "w", encoding="utf-8") as f:
         json.dump(output_artifact, f, indent=2)
-    print(f"Saved H-suite v4 evaluation results to {out_json_path}")
+    print(
+        "Saved H-suite v4 evaluation results to "
+        f"{out_json_path.relative_to(ROOT).as_posix()}"
+    )
 
     return summary
 

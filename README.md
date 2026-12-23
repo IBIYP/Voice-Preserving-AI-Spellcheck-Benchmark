@@ -4,17 +4,18 @@ This is an independent, volunteer-run benchmark, not a corporate product or
 official certification. We put it together to see how well spelling and grammar
 tools fix real mistakes without flattening the writer's voice, slang, or tone.
 Anyone can run the scripts locally, poke at the numbers, and check our work.
+The code, data, tests, and long-form docs all live in [`benchmark/`](benchmark/).
 
 ## Start here
 
 - [How we score](#how-we-score)
 - [Results over time & snapshot](#results)
-- [Data integrity notes](documentation/data-integrity.md)
-- [Tools in this benchmark](tools-we-test.md)
+- [Data integrity notes](benchmark/documentation/data-integrity.md)
+- [Tools in this benchmark](benchmark/tools-we-test.md)
 - [Want to help? (Volunteer guide)](CONTRIBUTING.md)
 - [Our intent](#our-intent)
 - [Next version (v0.5 draft)](#next-version-v05-draft)
-- [Documentation index](documentation/README.md)
+- [Documentation index](benchmark/documentation/README.md)
 
 ## How we score
 
@@ -54,7 +55,7 @@ rather than treating any single run as a permanent ranking.
 
 Each batch uses ten brand-new passages, so a move from one batch to the next is
 a descriptive snapshot, not a controlled week-to-week test. Full batch record:
-[`raw_results/h_suite_weekly_history.json`](raw_results/h_suite_weekly_history.json).
+[`benchmark/raw_results/h_suite_weekly_history.json`](benchmark/raw_results/h_suite_weekly_history.json).
 
 | Batch | Date | BCorrect (FMM) | TextGears API | DeepL Write (web) | LanguageTool (API / web) | JSpell |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
@@ -67,7 +68,7 @@ a descriptive snapshot, not a controlled week-to-week test. Full batch record:
 DeepL Write returned UK English on several runs, LanguageTool web auto-detected
 Canadian English on `v3`, and JSpell's free web checker is spelling-only while
 its Cloud API remains blocked (HTTP 403). Routes, locales, and versions for
-every run are in the [data integrity notes](documentation/data-integrity.md).*
+every run are in the [data integrity notes](benchmark/documentation/data-integrity.md).*
 
 #### Same-input retest (`h-suite-repeat-v4`)
 
@@ -91,7 +92,7 @@ not independently confirmed.
 
 The full caveats for every tool - route changes, unreported versions, UK
 spellings, and the JSpell and Sapling projections - are in the
-[data integrity notes](documentation/data-integrity.md).
+[data integrity notes](benchmark/documentation/data-integrity.md).
 
 ![Quality composites for the original repeat-v4 run and same-input retest](assets/h_suite_v4_retest_quality.svg)
 
@@ -99,7 +100,7 @@ spellings, and the JSpell and Sapling projections - are in the
 
 ![Unapproved edit rate at annotated correction sites in the same-input retest](assets/h_suite_v4_retest_unapproved.svg)
 
-Raw retest outputs and scores: [`h_suite_repeat_v4_retest_2026-12-19_runs.json`](raw_results/h_suite_repeat_v4_retest_2026-12-19_runs.json) and [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](raw_results/h_suite_repeat_v4_retest_2026-12-19_scores.json). API collection began at `2026-12-20T03:30:46Z`; manual web captures followed in the same session.
+Raw retest outputs and scores: [`h_suite_repeat_v4_retest_2026-12-19_runs.json`](benchmark/raw_results/h_suite_repeat_v4_retest_2026-12-19_runs.json) and [`h_suite_repeat_v4_retest_2026-12-19_scores.json`](benchmark/raw_results/h_suite_repeat_v4_retest_2026-12-19_scores.json). API collection began at `2026-12-20T03:30:46Z`; manual web captures followed in the same session.
 
 ### Rough trend estimate (Nov 16 to Dec 20)
 
@@ -108,7 +109,7 @@ a rough view of how the tools may have changed. Only the solid circles are
 measured scores; hollow squares are fixed-anchor proxies, and projected values
 are excluded from batch and core averages. It is a visual estimate, not a
 measured week-by-week history. Each assumption behind it is listed in the
-[data integrity notes](documentation/data-integrity.md).
+[data integrity notes](benchmark/documentation/data-integrity.md).
 
 ![Rough linear endpoint estimates for all tools from Nov 16 to Dec 20](assets/h_suite_all_tools_linear_estimate.svg)
 
@@ -136,22 +137,22 @@ The benchmark runs offline with zero third-party dependencies and evaluates save
 
 ```bash
 # Score the H-suite outputs and display the scorecard
-python benchmark_4pillars_hybrid.py
+python benchmark/benchmark_4pillars_hybrid.py
 
 # Regenerate all SVG charts in assets/
-python generate_charts.py
+python benchmark/generate_charts.py
 ```
 
 ## Verification and tests
 
-Run the unit test suite with Python 3:
+Run the unit test suite from the repository root with Python 3:
 
 ```bash
 # Run all unit tests:
-python -m unittest discover -s tests -v
+python -m unittest discover -s benchmark/tests -t benchmark -v
 
 # Run the focused v0.5 protocol validation tests:
-python -m unittest discover -s tests -p test_benchmark_v05.py -v
+python -m unittest discover -s benchmark/tests -t benchmark -p test_benchmark_v05.py -v
 ```
 
 ## Data and privacy
@@ -175,7 +176,7 @@ be fairer.
 
 v0.5 is still a draft and has no results yet. It proposes four equal pillars
 (25% each): spelling, grammar, voice, and negative-control preservation. See
-the [v0.5 draft](documentation/benchmark-v0.5-draft.md).
+the [v0.5 draft](benchmark/documentation/benchmark-v0.5-draft.md).
 
 ## Legal notes, fair use, and opt-out
 
@@ -195,13 +196,13 @@ the [v0.5 draft](documentation/benchmark-v0.5-draft.md).
   the community has transparent data, but we always honor opt-out requests.
 
 For full details, read our
-[Collection, Publication, and Legal Policy](documentation/submission-policy.md).
+[Collection, Publication, and Legal Policy](benchmark/documentation/submission-policy.md).
 
 ## Licence
 
 The benchmark software and documentation are licensed under Apache-2.0; see
 [LICENSE](LICENSE) and [NOTICE](NOTICE). The v0.5 passages and annotations are
 separate dataset material dedicated under CC0-1.0; see
-[benchmark_data/LICENSE.txt](benchmark_data/LICENSE.txt) and
-[its scope notes](benchmark_data/README.md). These data terms do not cover
+[benchmark/benchmark_data/LICENSE.txt](benchmark/benchmark_data/LICENSE.txt) and
+[its scope notes](benchmark/benchmark_data/README.md). These data terms do not cover
 software, provider outputs, or third-party material.

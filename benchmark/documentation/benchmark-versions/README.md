@@ -20,7 +20,7 @@ locale cues. Its controls are disclosed, not blind; similarity and rights
 review is still open. See the [dataset scope and licence](../../benchmark_data/README.md)
 and [collection requirements](../benchmark-v0.5-draft.md#freeze-and-collection-requirements).
 
-See the [current v0.4 results and run instructions](../../README.md) and
+See the [current v0.4 results and run instructions](../../../README.md) and
 [scoring details](../benchmark-details.md).
 
 ## Help improve the benchmark

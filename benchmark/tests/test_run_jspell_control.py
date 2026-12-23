@@ -39,7 +39,7 @@ class RapidApiKeyTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch("run_jspell_control.ROOT", root),
+                patch("run_jspell_control.ENV_PATH", root / ".env"),
                 patch.dict(os.environ, {}, clear=True),
             ):
                 self.assertEqual(load_local_api_key(), "test-key")
@@ -52,7 +52,7 @@ class RapidApiKeyTests(unittest.TestCase):
                 encoding="utf-8",
             )
             with (
-                patch("run_jspell_control.ROOT", root),
+                patch("run_jspell_control.ENV_PATH", root / ".env"),
                 patch.dict(os.environ, {}, clear=True),
             ):
                 self.assertEqual(load_local_api_key(), "test-key")
@@ -60,7 +60,7 @@ class RapidApiKeyTests(unittest.TestCase):
     def test_reports_header_key_name_when_missing(self):
         with (
             tempfile.TemporaryDirectory() as temp_dir,
-            patch("run_jspell_control.ROOT", Path(temp_dir)),
+            patch("run_jspell_control.ENV_PATH", Path(temp_dir) / ".env"),
             patch.dict(os.environ, {}, clear=True),
         ):
             with self.assertRaisesRegex(RuntimeError, "x-rapidapi-key"):
