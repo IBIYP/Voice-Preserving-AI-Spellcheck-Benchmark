@@ -12,7 +12,7 @@ at what would change:
 | **Controls and extra reporting** | Unapproved edits are reported separately; there is no control-preservation pillar. | Adds a 25% negative-control pillar. Each control is checked in both language versions, for 20 checks in total. |
 | **Engines** | Seven engines in the published scorecard. | No fixed engine count yet; each engine in a run must receive the same 20 inputs. |
 
-Here, “H-suite” means the ten-passage test set used by the v0.4 scorecard.
+Here, "H-suite" means the ten-passage test set used by the v0.4 scorecard.
 V0.5 uses different passages and scoring, so its results won't continue the
 v0.4 series. The draft may still change. The
 [manifest](../../benchmark_data/v0.5_anchor_draft.json) shows its passages and

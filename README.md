@@ -9,6 +9,7 @@ Anyone can run the scripts locally, poke at the numbers, and check our work.
 
 - [How we score](#how-we-score)
 - [Results over time & snapshot](#results)
+- [Data integrity notes](documentation/data-integrity.md)
 - [Tools in this benchmark](tools-we-test.md)
 - [Want to help? (Volunteer guide)](CONTRIBUTING.md)
 - [Our intent](#our-intent)
@@ -34,7 +35,7 @@ rather than treating any single run as a permanent ranking.
 
 ![Quality composite over time](assets/hybrid_score_comparison.svg)
 
-*`v0.4` H-suite fixed anchor (`2026-11-14`, left) next to the fresh repeat runs (`repeat-v1` to `repeat-v4`, right) and the same-input v4 retest. Hollow `P` markers are explicit projections, not measurements; other unmeasured values remain blank.*
+*`v0.4` H-suite fixed anchor (`2026-11-14`, left) next to the fresh repeat runs (`repeat-v1` to `repeat-v4`, right) and the same-input v4 retest. Solid markers are measured scores, hollow `P` markers are explicit projections, and blank space means we did not measure that slot.*
 
 <details>
 <summary>See per-pillar trends over time (Spelling, Grammar, Voice, Unapproved Edits)</summary>
@@ -59,7 +60,7 @@ a descriptive snapshot, not a controlled week-to-week test. Full batch record:
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | `h-suite-repeat-v1` | 2026-11-16 | 59.2% | 49.0% | 83.0% | n/a | Blocked (API 403) |
 | `h-suite-repeat-v2` | 2026-11-19 | 75.0% | 71.6% | 77.5% | 61.2% (web) | Pending web run / API 403 |
-| `h-suite-repeat-v3` | 2026-11-29 | 73.8% | 69.9% | 76.7% | 67.2% (web) | 52.3% (web) / API 403 |
+| `h-suite-repeat-v3` | 2026-11-30 | 73.8% | 69.9% | 76.7% | 67.2% (web) | 52.3% (web) / API 403 |
 | `h-suite-repeat-v4` | 2026-12-16 | 59.7% | 88.7% | 85.7% | 55.5% (API) | 56.9% (web) / API 403 |
 
 *Notes: TextGears used its `/spelling` endpoint on `v1` and `/correct` from `v2`.
@@ -76,7 +77,7 @@ the fresh-batch trend above. The API did not report a product version.
 
 | Run | BCorrect | TextGears | DeepL Write | LanguageTool free web checker | JSpell free web checker | Sapling web checker |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| Original v4 (2026-12-16) | 59.7% | 88.7% | 85.7% | not retested | 56.9% measured | not retested |
+| Original v4 (2026-12-16) | 59.7% | 88.7% | 85.7% | not run | 56.9% measured | not run |
 | Retest (2026-12-20 UTC) | **67.3%** | 88.7% | 77.1% | 46.0% measured | 56.9% measured | 96.1% measured |
 
 BCorrect came back at **67.3%**, 7.6 percentage points above its original v4
@@ -121,8 +122,8 @@ measured week-by-week history. Each assumption behind it is listed in the
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
 | **Grammarly** | 93.9% | 100.0% | 96.8% | 3 / 61 (4.9%) | **96.5%** | n/a |
 | **Sapling** | 93.9% | 100.0% | 89.1% | 2 / 61 (3.3%) | **94.6%** | n/a |
-| **DeepL Write** | 87.8% | 66.7% | 67.1% | 10 / 61 (16.4%) | **76.0%** | n/a |
 | **BCorrect (FMM)** | 87.8% | 100.0% | 96.8% | 3 / 61 (4.9%) | **93.9%** | ~681.5 ms |
+| **DeepL Write** | 87.8% | 66.7% | 67.1% | 10 / 61 (16.4%) | **76.0%** | n/a |
 | **TextGears** | 75.5% | 66.7% | 83.2% | 7 / 61 (11.5%) | **74.7%** | ~974.3 ms |
 | **LanguageTool** | 75.5% | 50.0% | 84.1% | 16 / 61 (26.2%) | **69.7%** | ~652.8 ms |
 | **JSpell** | 71.4% | 33.3% | 84.9% | 18 / 61 (29.5%) | **62.9%** | n/a |
@@ -158,9 +159,9 @@ python -m unittest discover -s tests -p test_benchmark_v05.py -v
 Do not submit private or sensitive text to external writing services. Keep
 credentials and personal information out of the repository. The supplemental
 spelling-pair file remains under source and reuse review and is not part of the
-four-pillar score. The newly drafted v0.5 passage set is dedicated under
-CC0-1.0, but its similarity and rights review must be completed before public
-release.
+quality composite or the v0.5 protocol. The newly drafted v0.5 passage set is
+dedicated under CC0-1.0, but its similarity and rights review must be completed
+before public release.
 
 ## Our intent
 

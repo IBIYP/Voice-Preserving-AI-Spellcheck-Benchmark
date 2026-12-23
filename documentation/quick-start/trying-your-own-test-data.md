@@ -91,15 +91,15 @@ outdated detail, please let us know by opening an issue or suggesting an edit.
 This informal guide is not legal or professional advice, nor an endorsement by
 any provider. Product names belong to their owners; this project is not
 affiliated with them. Laws and services change. Check current terms, protect
-private information and keys, and verify results. The guide is provided “as
-is”; nothing here limits responsibilities that cannot lawfully be limited.
+private information and keys, and verify results. The guide is provided "as
+is"; nothing here limits responsibilities that cannot lawfully be limited.
 Ask a qualified lawyer about your situation.
 
 ### Selected legal context
 
 Speech and press protections make room for reporting and criticism, but do
-not give every comparison blanket immunity. Calling a report “independent
-journalism” does not establish a legal status. These examples are not a full
+not give every comparison blanket immunity. Calling a report "independent
+journalism" does not establish a legal status. These examples are not a full
 review of any country's laws.
 
 - **United States:** The First Amendment limits government restrictions on

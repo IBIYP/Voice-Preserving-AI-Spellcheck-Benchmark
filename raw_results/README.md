@@ -65,7 +65,7 @@ not controlled evidence of provider improvement.
   week's fresh passages.
 
 See the [weekly comparison policy](../documentation/progress-tracking.md) and
-[JSpell RapidAPI setup notes](../Docs/providers/JSPELL_RAPIDAPI_SETUP.md).
+the [data integrity notes](../documentation/data-integrity.md).
 
 ## Same-input v4 retest
 

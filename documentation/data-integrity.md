@@ -111,11 +111,14 @@ snapshots, not a controlled week-to-week test.
 
 ## How to read the charts
 
-- Solid circle: a measured repeat or retest score.
-- Hollow square: a fixed-anchor proxy, carried forward from another date.
-- Hollow `P`: an explicit projection from a stated measured value.
-- Dotted line: a batch average, core average, or stated endpoint estimate,
-  depending on the chart; the caption says which.
+- Filled marker (shape and colour identify the engine): a measured repeat or
+  retest score.
+- Hollow marker in the left panel: an anchor-only tool that was not retested.
+- Hollow square: a fixed-anchor proxy in the all-tools rough estimate chart.
+- Hollow `P`: an explicit projection from a stated measured value, joined by a
+  dotted segment.
+- Dotted line: a projection segment, a batch average, core average, or stated
+  endpoint estimate, depending on the chart; the caption says which.
 - Blank space: no measurement and no projection. We leave gaps rather than
   invent a value.
 

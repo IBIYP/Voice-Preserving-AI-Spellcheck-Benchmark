@@ -56,8 +56,9 @@ python run_h_suite_repeat.py --resume --skip-jspell
 After JSpell access is restored, retry the control requests with
 `python run_h_suite_repeat.py --resume --retry-jspell`.
 
-For JSpell's request body, key handling, and HTTP 403 troubleshooting, see the
-[JSpell RapidAPI setup notes](../../Docs/providers/JSPELL_RAPIDAPI_SETUP.md).
+For JSpell's request body, key handling, and HTTP 403 handling, see
+[`run_h_suite_repeat.py`](../../run_h_suite_repeat.py) and
+[`run_jspell_control.py`](../../run_jspell_control.py).
 
 The repeat scorecard uses the existing v0.4 scoring weights, but it is a
 separate result and does not replace the original public leaderboard. API
@@ -170,14 +171,14 @@ This informal guide is not legal or professional advice, nor an endorsement by
 any provider. Product names belong to their owners; this project is not
 affiliated with them. Services, terms, and prices can change. Check them
 yourself, protect private information and API keys, and verify outputs. The
-guide is provided “as is”; nothing here limits responsibilities that cannot
+guide is provided "as is"; nothing here limits responsibilities that cannot
 lawfully be limited. Ask a qualified lawyer about your situation.
 
 ### Selected legal context
 
 Speech and press protections make room for reporting and criticism, but do
-not give every comparison blanket immunity. Calling a report “independent
-journalism” does not establish a legal status. These examples are not a full
+not give every comparison blanket immunity. Calling a report "independent
+journalism" does not establish a legal status. These examples are not a full
 review of any country's laws.
 
 - **United States:** The First Amendment limits government restrictions on
