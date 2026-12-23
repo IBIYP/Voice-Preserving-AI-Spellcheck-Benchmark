@@ -198,11 +198,15 @@ class CurrentChartTests(unittest.TestCase):
         namespace = {"svg": "http://www.w3.org/2000/svg"}
         lines = quality_root.findall("svg:line", namespace)
 
-        # Measured series connect measured batches; the two JSpell projection
-        # points add one separately labeled segment for missing v1/v2 values.
+        # Measured series connect measured batches, including the separate
+        # same-input retest; the two JSpell projection points add two more
+        # segments for the missing v1/v2 values.
         history = json.loads(
             generate_charts.WEEKLY_HISTORY_PATH.read_text(encoding="utf-8")
         )["entries"]
+        retest = json.loads(
+            generate_charts.V4_RETEST_SCORE_PATH.read_text(encoding="utf-8")
+        )["new_repeat_suite"]["engine_summary"]
         aliases = {"LanguageTool (Web)": "LanguageTool API"}
         measured_counts = {eng: 0 for eng in generate_charts.CURRENT_ENGINE_COLORS}
         for entry in history:
@@ -213,6 +217,10 @@ class CurrentChartTests(unittest.TestCase):
             for eng in seen_in_batch:
                 if eng in measured_counts:
                     measured_counts[eng] += 1
+        for eng in retest:
+            canonical = aliases.get(eng, eng)
+            if canonical in measured_counts:
+                measured_counts[canonical] += 1
 
         for eng, count in measured_counts.items():
             color = generate_charts.CURRENT_ENGINE_COLORS[eng]
@@ -222,10 +230,8 @@ class CurrentChartTests(unittest.TestCase):
                 and float(el.attrib["x1"]) < 800
             ]
             expected = max(0, count - 1)
-            if eng in ("BCorrect (FMM)", "TextGears API"):
-                expected += 1
             if eng == "JSpell Free Web Checker":
-                expected += 3
+                expected += 2
             self.assertEqual(len(plot_lines), expected, f"{eng} segment count mismatch")
 
         self.assertIn("JSpell projections at missing v1/v2 points", quality_text)
@@ -240,6 +246,36 @@ class CurrentChartTests(unittest.TestCase):
         self.assertIn(">50%</text>", diag_text)
         self.assertIn(">10%</text>", diag_text)
         self.assertNotIn(">100%</text>", diag_text)
+
+    def test_retest_charts_include_every_retested_engine(self):
+        with tempfile.TemporaryDirectory() as output_directory:
+            with patch.object(generate_charts, "ASSETS", Path(output_directory)):
+                generate_charts.build_same_input_retest_charts()
+            charts = {
+                path.name: path.read_text(encoding="utf-8")
+                for path in Path(output_directory).glob("*.svg")
+            }
+        with generate_charts.V4_RETEST_SCORE_PATH.open("r", encoding="utf-8") as file:
+            retest = json.load(file)["new_repeat_suite"]["engine_summary"]
+        self.assertIn("DeepL Write", retest)
+        self.assertIn("JSpell Free Web Checker", retest)
+        self.assertEqual(
+            set(charts),
+            {
+                "h_suite_v4_retest_quality.svg",
+                "h_suite_v4_retest_pillars.svg",
+                "h_suite_v4_retest_unapproved.svg",
+            },
+        )
+        for chart_name, chart in charts.items():
+            ElementTree.fromstring(chart)
+            for engine in retest:
+                self.assertIn(engine, chart, f"{engine} missing from {chart_name}")
+            self.assertIn(
+                generate_charts.EXTRA_ENGINE_COLORS["LanguageTool (Web)"],
+                chart,
+                f"LanguageTool web colour missing from {chart_name}",
+            )
 
 
 if __name__ == "__main__":

@@ -58,6 +58,14 @@ def _engine_line_style(engine):
     )
 
 
+def _engine_color(engine):
+    return (
+        CURRENT_ENGINE_COLORS.get(engine)
+        or EXTRA_ENGINE_COLORS.get(engine)
+        or "#8b949e"
+    )
+
+
 def _marker_svg(shape, x, y, color, filled, size=4.6, opacity=None):
     opacity_attr = f' opacity="{opacity}"' if opacity is not None else ""
     fill = color if filled else "#0d1117"
@@ -1829,8 +1837,8 @@ def _build_single_history_line_chart(
     footnote = (
         "Left panel shows the v0.4 fixed anchor (hollow markers = anchor-only tools not "
         "yet retested). Right panel shows fresh repeat runs and the separate same-input "
-        "v4 retest. JSpell v1/v2 use P-marked projections copied from measured v4; "
-        "projections are excluded from batch averages. "
+        "v4 retest. JSpell projections at missing v1/v2 points copy the measured "
+        "v4 score and are excluded from batch averages. "
         "TextGears switched from /spelling to /correct in v2. "
         f"{core_phrase} Batches use different passages: compare engines within each batch."
     )
@@ -1924,11 +1932,13 @@ def build_same_input_retest_charts():
     preferred_order = (
         "BCorrect (FMM)",
         "TextGears API",
+        "DeepL Write",
         "LanguageTool (Web)",
         "JSpell Free Web Checker",
         "Sapling Grammar Checker",
     )
     engines = [engine for engine in preferred_order if engine in retest]
+    engines.extend(sorted(engine for engine in retest if engine not in engines))
 
     # Composite: paired bars for providers with original repeat-v4 results;
     # Sapling is shown as retest-only because it had no original v4 repeat run.
@@ -1955,7 +1965,7 @@ def build_same_input_retest_charts():
 
     for index, engine in enumerate(engines):
         y = 85 + index * row_gap
-        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        color = _engine_color(engine)
         svg.append(
             f'<text x="{label_x}" y="{y + 27}" fill="{color}" font-size="12" '
             f'text-anchor="end">{html.escape(engine)}</text>'
@@ -1991,7 +2001,8 @@ def build_same_input_retest_charts():
 
     svg.append(
         f'<text x="{width / 2:g}" y="{height - 8}" fill="#8b949e" font-size="10" '
-        'text-anchor="middle">Sapling has no original repeat-v4 result; all bars are measured outputs.</text>'
+        'text-anchor="middle">Sapling and LanguageTool (Web) have no original '
+        'repeat-v4 result on this route; all bars are measured outputs.</text>'
     )
     _write_svg("h_suite_v4_retest_quality.svg", svg)
 
@@ -2019,7 +2030,7 @@ def build_same_input_retest_charts():
         )
     for row, engine in enumerate(engines):
         y = 104 + row * 58
-        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        color = _engine_color(engine)
         svg.append(
             f'<text x="{left - 12}" y="{y + 18}" fill="{color}" font-size="11" '
             f'text-anchor="end">{html.escape(engine)}</text>'
@@ -2070,7 +2081,7 @@ def build_same_input_retest_charts():
     for index, engine in enumerate(engines):
         result = retest[engine]
         y = 86 + index * 52
-        color = CURRENT_ENGINE_COLORS.get(engine, "#8b949e")
+        color = _engine_color(engine)
         rate = result["unapproved_edit_rate"]
         bar_w = chart_w * min(rate, max_rate) / max_rate
         svg.append(

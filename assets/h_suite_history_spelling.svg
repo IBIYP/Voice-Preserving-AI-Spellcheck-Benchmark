@@ -180,7 +180,7 @@
 <text x="862" y="367" fill="#8b949e" font-size="10">Batch spread (n) &amp; 3-engine core avg</text>
 <line x1="36" y1="454" x2="1200" y2="454" stroke="#21262d" stroke-width="1"/>
 <text x="36" y="472" fill="#8b949e" font-size="10" text-anchor="start">Left panel shows the v0.4 fixed anchor (hollow markers = anchor-only tools not yet retested). Right panel shows fresh repeat runs</text>
-<text x="36" y="487" fill="#8b949e" font-size="10" text-anchor="start">and the separate same-input v4 retest. JSpell v1/v2 use P-marked projections copied from measured v4; projections are excluded from</text>
+<text x="36" y="487" fill="#8b949e" font-size="10" text-anchor="start">and the separate same-input v4 retest. JSpell projections at missing v1/v2 points copy the measured v4 score and are excluded from</text>
 <text x="36" y="502" fill="#8b949e" font-size="10" text-anchor="start">batch averages. TextGears switched from /spelling to /correct in v2. Gray band = batch spread; dotted line = 3-engine core average</text>
 <text x="36" y="517" fill="#8b949e" font-size="10" text-anchor="start">(BCorrect, TextGears, DeepL). Batches use different passages: compare engines within each batch.</text>
 <text x="1200" y="472" fill="#c9d1d9" font-size="10.5" font-weight="600" text-anchor="end">Typical tolerance: ~&#177;6% (n=47-49 targets)</text>
