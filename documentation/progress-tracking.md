@@ -7,10 +7,12 @@ protocol. A separate v0.4 H-suite repeat series is now being tracked for fresh
 [`../raw_results/h_suite_weekly_history.json`](../raw_results/h_suite_weekly_history.json)
 and plotted by `generate_charts.py` as two-panel charts separating the
 `2026-11-14` v0.4 H-suite fixed anchor (left) from fresh repeat batches
-(right). The weekly trend also shows explicit JSpell Free Web Checker
-projections for its missing v1 and v2 results, separate from measured points
-and excluded from batch averages; the same-input v4 retest appears after the
-fresh batches as a separate comparison point. The v0.4 pillar bar chart
+(right). The weekly trend also shows explicit hollow `P` projections: JSpell
+Free Web Checker copied back from its measured v4 result for the missing v1 and
+v2 slots, and Sapling Grammar Checker copied across v1-v4 from its measured
+v0.4 fixed-anchor score. These are separate from measured points and excluded
+from batch averages; the same-input v4 retest appears after the fresh batches
+as a separate comparison point. The v0.4 pillar bar chart
 (`assets/pillars_breakdown.svg`) also shows the snapshot date and 95% confidence
 intervals (`n=49` Spelling, `n=12` Grammar, `n=10` Voice passages).
 
@@ -58,7 +60,10 @@ For an exploratory estimate, a missing value may be projected from a stated
 measured value when the assumption is described in the chart and in the
 results text. Mark projected values separately from measurements and exclude
 them from measured batch and core-cohort averages. Replace a projection if a
-valid measurement for that batch is later collected. A rough trend may connect
+valid measurement for that batch is later collected. On the weekly charts,
+JSpell's missing v1/v2 web-checker values copy its measured v4 score, and
+Sapling's missing v1-v4 values copy its measured v0.4 fixed-anchor score; both
+use hollow `P` markers and are excluded from averages. A rough trend may connect
 stated endpoint assumptions with straight dotted lines, provided the chart
 labels the measured observations and projected endpoints separately and
 describes each assumption in the results text. The current all-tool chart

@@ -89,7 +89,7 @@ never saw a whole passage in one context. Sapling and LanguageTool locales were
 not independently confirmed.
 
 The full caveats for every tool - route changes, unreported versions, UK
-spellings, and the JSpell projection - are in the
+spellings, and the JSpell and Sapling projections - are in the
 [data integrity notes](documentation/data-integrity.md).
 
 ![Quality composites for the original repeat-v4 run and same-input retest](assets/h_suite_v4_retest_quality.svg)

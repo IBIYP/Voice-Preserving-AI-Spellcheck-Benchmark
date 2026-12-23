@@ -54,10 +54,12 @@ not controlled evidence of provider improvement.
 - [`h_suite_weekly_history.json`](h_suite_weekly_history.json) is the
   week-indexed summary across repeat batches. It must not be merged into the
   v0.4 public anchor leaderboard or the v0.5 draft results.
-- The weekly trend chart adds clearly marked JSpell Free Web Checker
-  projections for the missing `v1` and `v2` slots, using its measured `v4`
-  values as a constant-quality estimate. These projected points are not added
-  to the history JSON or to measured batch averages.
+- The weekly trend charts add clearly marked projections with hollow `P`
+  markers: JSpell Free Web Checker for the missing `v1` and `v2` slots (using
+  its measured `v4` values) and Sapling Grammar Checker for the missing `v1`
+  to `v4` slots (using its measured v0.4 fixed-anchor score). Both are
+  constant-quality estimates. These projected points are not added to the
+  history JSON or to measured batch averages.
 - Providers not retested for a week may appear separately as reference-only
   carry-forwards from the latest saved v0.4 score. They are not scores on that
   week's fresh passages.

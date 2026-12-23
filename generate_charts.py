@@ -1231,13 +1231,14 @@ def _build_single_history_line_chart(
     lower_is_better=False,
     preferred_y_max=100,
 ):
-    """Separate the fixed anchor from fresh batches and label JSpell estimates.
+    """Separate the fixed anchor from fresh batches and label projected estimates.
 
     Left panel: v0.4 fixed H-suite anchor (all 7 engines evaluated on the same
     baseline set). Right panel: measured fresh repeat runs plus hollow P-marked
-    projections for JSpell web v1/v2, and a measured core-cohort average.
+    projections (JSpell web v1/v2 from measured v4, Sapling v1-v4 from its
+    fixed-anchor score), and a measured core-cohort average.
     """
-    width, height = 1220, 528
+    width, height = 1220, 543
     svg = _start_svg(width, height, title, subtitle)
 
     y_top, y_bottom = 96, 380
@@ -1394,11 +1395,15 @@ def _build_single_history_line_chart(
         else:
             anchor_only_engines.append(engine)
 
-    # The JSpell free web checker was not collected for repeat-v1/v2. For a
-    # clearly labeled rough estimate, project its measured repeat-v4 value
-    # backward into those two gaps. These points never enter batch averages.
-    projected_jspell = []
+    # Not every repeat slot was collected for every tool. For a clearly labeled
+    # rough estimate, copy a stated measured value into the missing slots and
+    # mark those points with a hollow P. These points never enter batch averages.
     jspell_engine = "JSpell Free Web Checker"
+    sapling_engine = "Sapling Grammar Checker"
+    projections = {}
+
+    # JSpell free web checker was not collected for repeat-v1/v2; project its
+    # measured repeat-v4 value backward into those two gaps.
     jspell_values = [
         (idx, _extract_metric(tp["scores"].get(jspell_engine), metric_key))
         for idx, tp in enumerate(merged_time_points)
@@ -1415,13 +1420,27 @@ def _build_single_history_line_chart(
         None,
     )
     if measured_jspell and v4_jspell_value is not None:
-        projection_value = v4_jspell_value
-        projected_jspell = [
-            (idx, x_positions[idx], y_for(projection_value), projection_value)
+        projections[jspell_engine] = [
+            (idx, x_positions[idx], y_for(v4_jspell_value), v4_jspell_value)
             for idx, tp in enumerate(merged_time_points)
             if tp["short_tag"] in {"v1", "v2"}
             and _extract_metric(tp["scores"].get(jspell_engine), metric_key) is None
         ]
+
+    # Sapling was not measured on the fresh repeat batches, only on the Dec 20
+    # same-input retest. Carry its measured v0.4 fixed-anchor score forward as a
+    # constant-quality projection across v1-v4; it is a different 10-passage set,
+    # so this is a rough proxy and never a measured batch result.
+    anchor_sapling_value = engine_series.get(sapling_engine, {}).get("base_val")
+    if anchor_sapling_value is not None:
+        sapling_projections = [
+            (idx, x_positions[idx], y_for(anchor_sapling_value), anchor_sapling_value)
+            for idx, tp in enumerate(merged_time_points)
+            if not tp["comparison_only"]
+            and _extract_metric(tp["scores"].get(sapling_engine), metric_key) is None
+        ]
+        if sapling_projections:
+            projections[sapling_engine] = sapling_projections
 
     # Core cohort: engines measured across every fresh repeat batch so the batch-difficulty
     # average does not swing when lower-scoring or spelling-only tools enter/leave.
@@ -1586,18 +1605,21 @@ def _build_single_history_line_chart(
                     f'stroke="{color}" stroke-width="1.5" stroke-dasharray="2 4" opacity="0.4"/>'
                 )
 
-    if projected_jspell:
-        project_color = CURRENT_ENGINE_COLORS[jspell_engine]
-        projection_pairs = list(zip(projected_jspell, projected_jspell[1:]))
-        for first, second in projection_pairs:
+    projection_offsets = {jspell_engine: 21.0, sapling_engine: -21.0}
+    for engine, projected in projections.items():
+        if not projected:
+            continue
+        project_color = _engine_color(engine)
+        offset = projection_offsets.get(engine, 21.0)
+        for first, second in zip(projected, projected[1:]):
             svg.append(
-                f'<line x1="{first[1] + 21:g}" y1="{first[2]:g}" '
-                f'x2="{second[1] + 21:g}" y2="{second[2]:g}" '
+                f'<line x1="{first[1] + offset:g}" y1="{first[2]:g}" '
+                f'x2="{second[1] + offset:g}" y2="{second[2]:g}" '
                 f'stroke="{project_color}" stroke-width="2.2" '
                 'stroke-dasharray="1 5" stroke-linecap="round" opacity="0.95"/>'
             )
-        for idx, x, y, value in projected_jspell:
-            px = x + 21
+        for idx, x, y, value in projected:
+            px = x + offset
             svg.append(
                 f'<circle cx="{px:g}" cy="{y:g}" r="5.4" fill="#0d1117" '
                 f'stroke="{project_color}" stroke-width="1.8"/>'
@@ -1606,21 +1628,21 @@ def _build_single_history_line_chart(
                 f'<text x="{px:g}" y="{y + 2.8:g}" fill="{project_color}" '
                 'font-size="7" font-weight="700" text-anchor="middle">P</text>'
             )
-        last_projection = projected_jspell[-1]
+        last_projection = projected[-1]
         next_measured = next(
             (
                 point
-                for point in engine_series.get(jspell_engine, {}).get("pts", [])
+                for point in engine_series.get(engine, {}).get("pts", [])
                 if point[0] > last_projection[0]
             ),
             None,
         )
         if next_measured is not None and next_measured[0] == last_projection[0] + 1:
             actual_x = next_measured[1] + repeat_x_offsets[next_measured[0]].get(
-                jspell_engine, 0.0
+                engine, 0.0
             )
             svg.append(
-                f'<line x1="{last_projection[1] + 21:g}" y1="{last_projection[2]:g}" '
+                f'<line x1="{last_projection[1] + offset:g}" y1="{last_projection[2]:g}" '
                 f'x2="{actual_x:g}" y2="{next_measured[2]:g}" '
                 f'stroke="{project_color}" stroke-width="2.2" '
                 'stroke-dasharray="1 5" stroke-linecap="round" opacity="0.95"/>'
@@ -1837,8 +1859,9 @@ def _build_single_history_line_chart(
     footnote = (
         "Left panel shows the v0.4 fixed anchor (hollow markers = anchor-only tools not "
         "yet retested). Right panel shows fresh repeat runs and the separate same-input "
-        "v4 retest. JSpell projections at missing v1/v2 points copy the measured "
-        "v4 score and are excluded from batch averages. "
+        "v4 retest. JSpell projections at missing v1/v2 points copy measured v4; "
+        "Sapling projections at v1-v4 copy its Nov 14 fixed-anchor score. "
+        "Projections are excluded from batch averages. "
         "TextGears switched from /spelling to /correct in v2. "
         f"{core_phrase} Batches use different passages: compare engines within each batch."
     )

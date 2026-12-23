@@ -9,17 +9,33 @@ is here so the results page can stay short without hiding anything.
 
 ## Measured, projected, and carried-forward values
 
-The weekly trend charts show two JSpell estimates with hollow `P` markers and a
-separate dotted segment. They carry the measured v4 web-checker score (56.9%)
-back to the missing v1 and v2 slots under an explicit constant-quality
-assumption: that JSpell's quality did not change between those weeks. Those two
-values are projections, not measurements. The v3 (52.3%) and v4 (56.9%) values
-remain measured results. Projections are excluded from batch and core averages;
-other dotted lines in the charts mark batch or core averages.
+The weekly trend charts mark every projected value with a hollow `P` and a
+separate dotted segment. Projections are estimates, not measurements, and are
+excluded from batch and core averages; other dotted lines in the charts mark
+batch or core averages.
+
+- **JSpell:** the measured v4 web-checker score (56.9%) is carried back to the
+  missing v1 and v2 slots under a constant-quality assumption: that JSpell's
+  quality did not change between those weeks. The v3 (52.3%) and v4 (56.9%)
+  values remain measured results.
+- **Sapling:** no measured score exists for the fresh repeat batches. Its
+  measured v0.4 fixed-anchor score (94.6% quality composite) is carried across
+  v1 to v4 under a constant-quality assumption, and the Dec 20 same-input
+  retest (96.1%) stays as a measured result. The fixed anchor is a different
+  10-passage set from the repeat batches, so this is a rough proxy, not a
+  score on those batches.
 
 Reference-only carry-forwards work the same way. When a provider was not
 retested for a week, its latest saved score may appear as a fixed-anchor proxy.
 A proxy is not a score on that week's fresh passages.
+
+An older archived v0.3 progress chart showed Sapling at an estimated below-60%
+v0.3 upper bound. That was an illustrative estimate under the retired v0.3
+four-pillar rubric, not a measured result, and it is not used here. The
+measured Sapling values in the repository are 93.8% (v0.3 H-suite, legacy
+meta-score), 93.5% (v0.3 Blind-suite, legacy meta-score), 94.6% (v0.4 fixed
+anchor), and 96.1% (Dec 20 same-input retest). The v0.3 values use a different
+metric and are not comparable with the v0.4 composite.
 
 ## Same-input retest (2026-12-20 UTC)
 

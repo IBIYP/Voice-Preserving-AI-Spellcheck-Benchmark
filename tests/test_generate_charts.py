@@ -178,7 +178,7 @@ class CurrentChartTests(unittest.TestCase):
             self.assertIn("en-US", chart, chart_name)
             self.assertIn("en-GB", chart, chart_name)
 
-    def test_history_charts_separate_anchor_and_mark_jspell_projections(self):
+    def test_history_charts_separate_anchor_and_mark_projections(self):
         scores = generate_charts._load_results()
         with tempfile.TemporaryDirectory() as output_directory:
             with patch.object(generate_charts, "ASSETS", Path(output_directory)):
@@ -199,8 +199,9 @@ class CurrentChartTests(unittest.TestCase):
         lines = quality_root.findall("svg:line", namespace)
 
         # Measured series connect measured batches, including the separate
-        # same-input retest; the two JSpell projection points add two more
-        # segments for the missing v1/v2 values.
+        # same-input retest; the JSpell projection points add two more segments
+        # for missing v1/v2, and the Sapling fixed-anchor projections add four
+        # segments for missing v1-v4.
         history = json.loads(
             generate_charts.WEEKLY_HISTORY_PATH.read_text(encoding="utf-8")
         )["entries"]
@@ -232,10 +233,23 @@ class CurrentChartTests(unittest.TestCase):
             expected = max(0, count - 1)
             if eng == "JSpell Free Web Checker":
                 expected += 2
+            if eng == "Sapling Grammar Checker":
+                expected += 4
             self.assertEqual(len(plot_lines), expected, f"{eng} segment count mismatch")
 
         self.assertIn("JSpell projections at missing v1/v2 points", quality_text)
-        self.assertEqual(quality_text.count(">P</text>"), 2)
+        self.assertIn("Sapling projections at v1-v4", quality_text)
+        projection_labels = [
+            element.attrib.get("fill")
+            for element in quality_root.findall("svg:text", namespace)
+            if element.text == "P"
+        ]
+        jspell_color = generate_charts.CURRENT_ENGINE_COLORS["JSpell Free Web Checker"]
+        sapling_color = generate_charts.CURRENT_ENGINE_COLORS["Sapling Grammar Checker"]
+        self.assertEqual(
+            projection_labels,
+            [jspell_color, jspell_color, sapling_color, sapling_color, sapling_color, sapling_color],
+        )
 
         # Dynamic site range and sharp square corners (no rounded legend cards).
         self.assertIn("FIXED ANCHOR", quality_text)
