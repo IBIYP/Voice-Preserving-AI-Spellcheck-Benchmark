@@ -30,7 +30,7 @@ who cares about fair testing. Useful feedback could cover passage realism,
 regional language, annotation decisions, negative controls, scoring, or how to
 make collection and results easier to reproduce.
 
-Please [open an issue](https://github.com/IBIYP/Voice-Preserving-AI-Spellcheck-Benchmar/issues)
+Please [open an issue](https://github.com/IBIYP/Voice-Preserving-AI-Spellcheck-Benchmark/issues)
 or submit a pull request. Say which version or draft section your suggestion
 concerns, explain why it would improve the test, and include a concrete
 example where possible. Ideas are welcome, though we may not adopt every
